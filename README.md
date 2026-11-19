@@ -15,7 +15,7 @@ answers in 12 lines or fewer: reuse, adapt, or build.
 - **Safe by construction.** Nothing found is cloned, installed or run. Text from
   GitHub is treated as untrusted data: sanitised, length-capped, never obeyed.
 
-## Demo (real output, not staged)
+## Demo (example - repositories real, answer written by hand)
 
 Prompt: *"a CLI that converts markdown to PDF with custom fonts"*
 
@@ -28,9 +28,13 @@ owezzy/pdf-to-markdown-cli · ★0 · Python · pushed 2026-07 · MIT — the ot
 caveat: 2 queries, 1 star tier; search budget left 3, tiers A and B dropped.
 ```
 
-Every repository above is real and came from a run on 2026-11-19. The last line
-is real too: the search quota was nearly used up, so the script dropped the two
-upper tiers and said so instead of pretending the sweep was complete.
+The four repositories are real: a live run on 2026-11-19 found them and the
+fields above were verified against the API. The answer text itself is a
+hand-written example of the format, **not** captured agent output - no Claude
+Code session with the skill installed has been evaluated yet (see
+`evals/RESULTS.md`). The last line shows what a nearly exhausted quota looks
+like: the script dropped the two upper tiers and said so instead of
+pretending the sweep was complete.
 
 ## Install
 

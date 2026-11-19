@@ -27,18 +27,22 @@ Python 3.9+, sadece standart kütüphane. `gh` girişliyse veya `GH_TOKEN` varsa
 
 ## Kullanım
 
-Betik elle çağrılmaz; isteğini yazarsın, skill devralır. Örnek: *"markdown'ı
-özel fontlarla PDF'e çeviren bir CLI var mı?"*
+Betik elle çağrılmaz; isteğini yazarsın, skill devralır. PowerShell 5.1 notu:
+plan'ı borulamak (`--plan -`) veya `Set-Content -Encoding utf8` ile yazmak
+UTF-8/UTF-16 BOM ekler; `scout.py` BOM'u tanır ve ayıklar, iki yol da çalışır.
 
-PowerShell 5.1 notu: plan'ı borulamak (`--plan -`) veya `Set-Content
--Encoding utf8` ile yazmak UTF-8/UTF-16 BOM ekler; `scout.py` BOM'u tanır ve
-ayıklar, iki yol da çalışır. Cevap:
+Örnek: *"markdown'ı özel fontlarla PDF'e çeviren bir CLI var mı?"* Cevap
+(örnek, elle yazılmış; gerçek ajan çıktısı değil):
 
 ```text
 REUSE - bakımlı bir CLI markdown'ı kendi CSS'inle PDF'e çeviriyor.
 centricle/markdown2pdf · ★0 · JavaScript · pushed 2026-10 · MIT — temalanabilir CSS, Chrome kullanır
 caveat: 2 sorgu, 1 katman; arama kotası 3 kaldı, A ve B düştü.
 ```
+
+Buradaki depo gerçektir (2026-11-19 canlı aramada bulundu, alanları API'den
+doğrulandı); cevap metni ise biçimi gösteren elle yazılmış bir örnektir — skill
+kurulu gerçek bir oturumla değerlendirme henüz yapılmadı (`evals/RESULTS.md`).
 
 ## Ölçümler (2026-11-19, `scripts/smoke_live.py`, gh ile, Windows 11)
 
