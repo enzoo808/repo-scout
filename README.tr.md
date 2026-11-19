@@ -28,7 +28,11 @@ Python 3.9+, sadece standart kütüphane. `gh` girişliyse veya `GH_TOKEN` varsa
 ## Kullanım
 
 Betik elle çağrılmaz; isteğini yazarsın, skill devralır. Örnek: *"markdown'ı
-özel fontlarla PDF'e çeviren bir CLI var mı?"* Cevap:
+özel fontlarla PDF'e çeviren bir CLI var mı?"*
+
+PowerShell 5.1 notu: plan'ı borulamak (`--plan -`) veya `Set-Content
+-Encoding utf8` ile yazmak UTF-8/UTF-16 BOM ekler; `scout.py` BOM'u tanır ve
+ayıklar, iki yol da çalışır. Cevap:
 
 ```text
 REUSE - bakımlı bir CLI markdown'ı kendi CSS'inle PDF'e çeviriyor.

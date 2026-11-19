@@ -82,6 +82,10 @@ Exit codes: `0` ok (an empty result is still ok - the answer is then `BUILD`),
 `2` bad input, `3` rate-limited with partial results, `4` no search request
 succeeded (say the search could not run; do not answer from memory).
 
+Windows PowerShell 5.1 note: piping a plan (`--plan -`) or writing it with
+`Set-Content -Encoding utf8` adds a UTF-8/UTF-16 BOM; `scout.py` detects and
+strips it, so both input paths work.
+
 ## How it works
 
 ```text

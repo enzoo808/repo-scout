@@ -456,6 +456,49 @@ class ReadmeSanitiserTest(unittest.TestCase):
 
 
 class PlanInputTest(unittest.TestCase):
+    def _plan_bytes(self):
+        return json.dumps({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf font"}]}).encode("utf-8")
+
+    def _run_stdin(self, payload):
+        return subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"),
+             "--plan", "-", "--offline", "--no-cache"],
+            input=payload, capture_output=True,
+        )
+
+    def _assert_ok(self, proc):
+        self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr.decode("utf-8", "replace"))
+
+    def test_utf8_bom_plan_file_is_accepted(self):
+        # 'Set-Content -Encoding utf8' in Windows PowerShell 5.1 writes a BOM
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_utf8bom.json")
+        with open(plan_path, "wb") as fh:
+            fh.write(b"\xef\xbb\xbf" + self._plan_bytes())
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path,
+             "--offline", "--no-cache"],
+            capture_output=True,
+        )
+        self._assert_ok(proc)
+
+    def test_utf16_bom_plan_from_powershell_pipe_is_accepted(self):
+        # PowerShell 5.1 pipes and '>' redirection send UTF-16 LE with a BOM
+        self._assert_ok(self._run_stdin(self._plan_bytes().decode("utf-8").encode("utf-16")))
+
+    def test_utf16_bom_plan_file_is_accepted(self):
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_utf16bom.json")
+        with open(plan_path, "wb") as fh:
+            fh.write(self._plan_bytes().decode("utf-8").encode("utf-16"))
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path,
+             "--offline", "--no-cache"],
+            capture_output=True,
+        )
+        self._assert_ok(proc)
+
+    def test_stdin_plan_without_bom_still_works(self):
+        self._assert_ok(self._run_stdin(self._plan_bytes()))
+
     def test_bad_input_exit_code(self):
         env = dict(os.environ)
         env.pop("GH_TOKEN", None)

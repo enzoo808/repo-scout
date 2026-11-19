@@ -575,9 +575,24 @@ def final_exit(selected, search_ok, budget_zero, warnings):
 # ---------------------------------------------------------------- pipeline
 
 def load_plan(source):
-    raw = sys.stdin.read() if source in ("-", None, "") else open(source, "r", encoding="utf-8").read()
+    """Plan bytes -> dict. PowerShell 5.1 pipes ('|') and redirects ('>') send
+    UTF-16 LE with a BOM, and 'Set-Content -Encoding utf8' adds a UTF-8 BOM;
+    both are detected and decoded, everything else behaves as before."""
+    if source in ("-", None, ""):
+        data = sys.stdin.buffer.read()
+        fallback = getattr(sys.stdin, "encoding", None) or "utf-8"
+    else:
+        with open(source, "rb") as fh:
+            data = fh.read()
+        fallback = "utf-8"
+    if data.startswith(b"\xef\xbb\xbf"):
+        text = data.decode("utf-8-sig")
+    elif data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = data.decode("utf-16")
+    else:
+        text = data.decode(fallback)
     try:
-        plan = json.loads(raw)
+        plan = json.loads(text)
     except ValueError as exc:
         raise ValueError("plan is not valid JSON: %s" % exc)
     if not isinstance(plan, dict):

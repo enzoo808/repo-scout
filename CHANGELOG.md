@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- Plan input is read as bytes and a UTF-8 or UTF-16 BOM is detected and
+  stripped, so `--plan -` and `--plan <file>` work from Windows PowerShell 5.1
+  (its pipes, redirects and `Set-Content -Encoding utf8` all add a BOM).
 - A successful search that finds nothing now exits `0` (the `BUILD` path in
   `SKILL.md`); exit `4` is only returned when no search request succeeded, and
   a rate budget that shrinks the plan to zero queries exits `3`.
