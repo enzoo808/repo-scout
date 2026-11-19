@@ -29,6 +29,8 @@ New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills\repo-
 Copy-Item -Recurse -Force .\repo-scout\skill\* "$env:USERPROFILE\.claude\skills\repo-scout"
 ```
 
+No git? Use the green **Code** button > **Download ZIP** and copy its skill folder.
+
 Re-running either block replaces the files in place; it never creates
 `~/.claude/skills/repo-scout/repo-scout`.
 

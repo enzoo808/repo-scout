@@ -93,7 +93,7 @@ answer from memory.
 - **Rate limits** - GitHub search allows 30 requests/minute authenticated
   and 10/minute anonymous ([`docs/api-notes.md`](../api-notes.md)). The
   script reads `x-ratelimit-*` and drops tiers before the run starts
-  (B, then A, never the 0-star sweep).
+  (B, then A, never the lowest-star tier).
 - **Partial results** - see exit code 3 above; the dropped tiers are named
   in the warning and must appear in the answer's caveat line.
 - **PowerShell 5.1** - piping a plan (`--plan -`) or writing it with

@@ -6,7 +6,7 @@
 No. With `gh` logged in you get 30 search requests/minute; without any
 auth you get 10/minute and the script shrinks its own plan to fit.
 
-**Why so many 0-star repositories?**
+**Why focus on lesser-known repositories?**
 Because that is where most working code lives. The star tiers exist to
 search it explicitly, and slots are reserved for low-star results.
 
