@@ -6,6 +6,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- READMEs are a short showcase; the long-form material moved to
+  `docs/how-it-works.md`, `docs/comparison.md`, `docs/limits-and-privacy.md`
+  and `docs/faq.md`.
+- New `docs/assets/hero.svg`, `docs/assets/terminal.svg` and
+  `docs/assets/social-preview.png` for the README and the GitHub social
+  preview.
+- Claude Code install commands copy the skill folder's contents, so
+  re-running them no longer nests `repo-scout/repo-scout`.
+
 ## [0.1.0] - 2026-11-19
 
 First release. Python standard library only, one file to install.
