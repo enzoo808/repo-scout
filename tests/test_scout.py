@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Offline, deterministic unit tests for skill/scout.py. No network, no model."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "skill"))
+import scout  # noqa: E402
+
+FIX = os.path.join(ROOT, "tests", "fixtures")
+NOW = datetime(2026, 11, 19, tzinfo=timezone.utc)
+
+
+def load(name):
+    with open(os.path.join(FIX, name), "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def fixture_repos():
+    return [scout.normalise_repo(i) for i in load("search_response.json")["items"]]
+
+
+def offline_items():
+    return load("offline.json")["search"]["_default"]
+
+
+# ------------------------------------------------------------------ queries
+
+class QueryBuilderTest(unittest.TestCase):
+    def test_tier_qualifiers(self):
+        pq = {"keywords": "markdown pdf font", "language": "Python", "topic": "markdown"}
+        a = scout.build_query(pq, "A", NOW)
+        b = scout.build_query(pq, "B", NOW)
+        c = scout.build_query(pq, "C", NOW)
+        for q, tier in ((a, "A"), (b, "B"), (c, "C")):
+            self.assertIn("fork:false", q)
+            self.assertIn("archived:false", q)
+            self.assertIn("language:python", q)
+            self.assertIn("topic:markdown", q)
+            self.assertTrue(q.startswith("markdown pdf font "))
+        self.assertIn("stars:>=50", a)
+        self.assertIn("stars:1..49", b)
+        self.assertIn("stars:0", c)
+        self.assertIn("pushed:>2024-11-", a)   # 24 months
+        self.assertIn("pushed:>2025-11-", c)   # 12 months
+
+    def test_injection_in_qualifier_is_dropped(self):
+        q = scout.build_query({"keywords": "md", "language": "python; rm -rf /", "topic": "a b c"}, "C", NOW)
+        self.assertNotIn("language:", q)
+        self.assertNotIn("topic:", q)
+        self.assertEqual(scout.safe_token("../../etc"), "")
+
+    def test_url_shape_and_per_page(self):
+        url = scout.search_url("md stars:0", 30)
+        self.assertTrue(url.startswith("https://api.github.com/search/repositories?"))
+        self.assertIn("per_page=30", url)
+        self.assertIn("page=1", url)
+
+
+class BudgetTest(unittest.TestCase):
+    def test_drops_b_then_a_never_c(self):
+        count, tiers, warns = scout.fit_budget(4, ["A", "B", "C"], 30)
+        self.assertEqual((count, tiers), (4, ["A", "B", "C"]))
+        self.assertEqual(warns, [])
+        _, tiers, warns = scout.fit_budget(4, ["A", "B", "C"], 10)
+        self.assertEqual(tiers, ["A", "C"])          # 4x2 = 8 fits in 10
+        self.assertTrue(any("dropped tier B" in w for w in warns))
+        _, tiers, _ = scout.fit_budget(4, ["A", "B", "C"], 4)
+        self.assertEqual(tiers, ["C"])               # only the 0-star sweep survives
+        _, tiers, _ = scout.fit_budget(4, ["A", "B", "C"], 3)
+        self.assertEqual(tiers, ["C"])
+        self.assertLessEqual(len(scout.fit_budget(4, ["A", "B", "C"], 3)[1]) * 4, 4)
+
+
+# ------------------------------------------------------------------ filters
+
+class FiltersTest(unittest.TestCase):
+    def test_only_known_fields_survive(self):
+        rep = fixture_repos()[0]
+        for key in ("default_branch", "watchers", "owner", "id", "score", "forks_count"):
+            self.assertNotIn(key, rep)
+        self.assertEqual(sorted(rep) , sorted([
+            "full_name", "description", "stars", "language", "topics", "pushed_at",
+            "_pushed", "license", "size", "html_url", "archived", "fork"]))
+
+    def test_bad_name_dropped(self):
+        self.assertIsNone(scout.normalise_repo({"full_name": "../evil"}))
+        self.assertEqual(scout.repo_url("bad name/repo"), "")
+
+    def test_hard_filters(self):
+        keep, drop = {}, {}
+        for raw in offline_items():
+            rep = scout.normalise_repo(raw)
+            if rep is None:
+                continue
+            (keep if scout.passes_filters(rep) else drop)[rep["full_name"]] = rep
+        self.assertIn("synthetic/forked-md", drop)
+        self.assertIn("synthetic/legacy-md", drop)
+        self.assertIn("synthetic/empty-repo", drop)
+        self.assertIn("synthetic/no-description-zero", drop)  # 0 stars + empty description
+        self.assertIn("synthetic/md-pdf-lab", keep)           # 0 stars + description stays
+
+    def test_dedup_by_full_name(self):
+        seen = {}
+        for rep in [r for r in fixture_repos() if r]:
+            seen.setdefault(rep["full_name"], rep)
+        self.assertEqual(sorted(seen), ["synthetic/one", "synthetic/zero-star-empty"])
+
+    def test_caps(self):
+        rep = fixture_repos()[0]
+        self.assertLessEqual(len(rep["description"]), scout.DEFAULTS["desc_max"])
+        self.assertLessEqual(len(rep["topics"]), scout.DEFAULTS["topics_max"])
+
+    def test_noassertion_license_falls_back_to_key(self):
+        rep = scout.normalise_repo({"full_name": "a/b", "license": {"spdx_id": "NOASSERTION", "key": "other"}})
+        self.assertEqual(rep["license"], "other")
+
+
+# ------------------------------------------------------------------ scoring
+
+class ScoringTest(unittest.TestCase):
+    def _rep(self, name, desc, topics, stars, months_ago):
+        pushed = NOW - timedelta(days=int(months_ago * 30.44))
+        return {
+            "full_name": name, "description": desc, "topics": topics, "stars": stars,
+            "license": "MIT", "language": "Python", "_pushed": pushed, "pushed_at": "x", "size": 10,
+        }
+
+    def test_monotonic_in_keyword_hits(self):
+        kws = scout.tokenize("markdown pdf font")
+        base = self._rep("x/other", "nothing relevant", [], 0, 1)
+        desc = self._rep("x/md-pdf", "markdown to pdf", [], 0, 1)
+        name = self._rep("x/md-pdf-font", "markdown to pdf", [], 0, 1)
+        scores = [scout.score_repo(r, kws, [], NOW) for r in (base, desc, name)]
+        self.assertLess(scores[0], scores[1])
+        self.assertLess(scores[1], scores[2])
+
+    def test_topic_weight_between_name_and_description(self):
+        kws = scout.tokenize("font")
+        name = self._rep("x/font", "", [], 0, 1)
+        topic = self._rep("x/other", "", ["font"], 0, 1)
+        desc = self._rep("x/other", "font loader", [], 0, 1)
+        self.assertGreater(scout.score_repo(name, kws, [], NOW), scout.score_repo(topic, kws, [], NOW))
+        self.assertGreater(scout.score_repo(topic, kws, [], NOW), scout.score_repo(desc, kws, [], NOW))
+
+    def test_zero_star_repo_still_reaches_top(self):
+        kws = scout.tokenize("markdown pdf")
+        tiny = self._rep("x/md-pdf-zero", "markdown to pdf converter", ["markdown"], 0, 1)
+        giant = self._rep("x/unrelated", "a video game engine", ["games"], 40000, 1)
+        self.assertGreater(scout.score_repo(tiny, kws, [], NOW), scout.score_repo(giant, kws, [], NOW))
+
+    def test_recency_decays_license_and_must_penalty(self):
+        kws = scout.tokenize("markdown")
+        fresh = self._rep("x/md", "markdown", [], 5, 1)
+        stale = self._rep("x/md", "markdown", [], 5, 60)
+        self.assertGreater(scout.score_repo(fresh, kws, [], NOW), scout.score_repo(stale, kws, [], NOW))
+        hit = self._rep("x/md", "markdown font", [], 5, 1)
+        miss = self._rep("x/md", "markdown", [], 5, 1)
+        self.assertGreater(scout.score_repo(hit, kws, ["font"], NOW), scout.score_repo(miss, kws, ["font"], NOW))
+        nolic = self._rep("x/md", "markdown", [], 5, 1)
+        nolic["license"] = ""
+        self.assertGreater(scout.score_repo(fresh, kws, [], NOW), scout.score_repo(nolic, kws, [], NOW))
+
+
+class TierQuotaTest(unittest.TestCase):
+    def _cand(self, name, stars, score):
+        return {"full_name": name, "stars": stars, "score": score}
+
+    def test_three_low_star_slots_reserved(self):
+        cands = [self._cand("h/%d" % i, 100 + i, 10.0 + i) for i in range(12)]
+        cands += [self._cand("l/%d" % i, i % 6, 1.0) for i in range(6)]
+        out = scout.apply_low_star_quota(cands, 10)
+        low = [c for c in out if c["stars"] <= scout.DEFAULTS["low_star_max"]]
+        self.assertGreaterEqual(len(low), 3)
+        self.assertLessEqual(len(out), 10)
+
+    def test_no_low_star_repos_is_fine(self):
+        out = scout.apply_low_star_quota([self._cand("h/%d" % i, 50, 9.0 - i) for i in range(12)], 10)
+        self.assertEqual(len(out), 10)
+        self.assertTrue(all(c["stars"] > 5 for c in out))
+
+    def test_output_is_score_sorted(self):
+        out = scout.apply_low_star_quota([self._cand("a/b", 900, 1.0), self._cand("c/d", 0, 5.0)], 10)
+        self.assertEqual([c["score"] for c in out], [5.0, 1.0])
+
+
+# ------------------------------------------------------------------ output
+
+class OutputCapTest(unittest.TestCase):
+    def test_hundred_candidates_fit_under_8000_chars(self):
+        cands = [{
+            "r": "owner/repo-number-%d" % i, "s": i, "l": "Python", "p": "2026-01",
+            "lic": "MIT", "t": ["markdown", "pdf"], "d": "description " * 8, "u": "https://github.com/o/r",
+            "tier": "C", "sc": 1.0 * i, "rm": {"g": "gist " * 20, "f": {"i": 1, "u": 1, "c": 2, "s": 0}},
+        } for i in range(100)]
+        meta = {"q": 6, "req": 18, "rr": 12, "ch": 0, "ms": 1, "w": ["x"]}
+        payload, text, truncated = scout.build_output("intent", cands, meta, 8000)
+        self.assertLessEqual(len(text), 8000)
+        self.assertTrue(truncated)
+        self.assertTrue(payload["meta"]["truncated"])
+        self.assertTrue(payload["cands"])
+
+    def test_small_output_is_not_truncated(self):
+        cands = [{"r": "a/b", "s": 1, "l": "Go", "p": "2026-01", "lic": "MIT", "t": [], "d": "d",
+                  "u": "https://github.com/a/b", "tier": "C", "sc": 1.0}]
+        _, text, truncated = scout.build_output("i", cands, {"w": []}, 8000)
+        self.assertFalse(truncated)
+        self.assertLess(len(text), 8000)
+
+
+# ------------------------------------------------------------------ cache
+
+class CacheTest(unittest.TestCase):
+    def test_ttl_and_hit_counting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = scout.Cache(root=tmp)
+            url = scout.search_url("md stars:0")
+            cache.put(url, "{\"items\":[]}")
+            self.assertEqual(cache.get(url, scout.DEFAULTS["cache_ttl_search"]), "{\"items\":[]}")
+            self.assertIsNone(cache.get(url + "&x=1", 60))
+            st = os.stat(os.path.join(tmp, os.listdir(tmp)[0], os.listdir(os.path.join(tmp, os.listdir(tmp)[0]))[0]))
+            os.utime(os.path.join(tmp, os.listdir(tmp)[0], os.listdir(os.path.join(tmp, os.listdir(tmp)[0]))[0]), (st.st_atime, st.st_mtime - 100000))
+            self.assertIsNone(cache.get(url, 60), "expired entry must miss")
+
+    def test_cap_prunes_oldest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = scout.Cache(root=tmp, cap=2000)
+            for i in range(40):
+                cache.put(scout.search_url("q%d" % i), "x" * 200)
+            total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(tmp) for f in fs)
+            self.assertLessEqual(total, 2000 + 5000)
+
+
+# ------------------------------------------------- transport / rate limiting
+
+class FakeTransport(object):
+    def __init__(self, script):
+        self.script = list(script)
+        self.mode = "token"
+        self.requests = 0
+        self.calls = 0
+
+    def get(self, url, accept="application/json"):
+        self.calls += 1
+        self.requests += 1
+        if not self.script:
+            return scout.Result(200, {}, "{}")
+        return self.script.pop(0)
+
+
+class TransportTest(unittest.TestCase):
+    def setUp(self):
+        self._sleep = scout._sleep_backoff
+        self.waits = []
+        scout._sleep_backoff = lambda headers, attempt: self.waits.append(attempt)
+
+    def tearDown(self):
+        scout._sleep_backoff = self._sleep
+
+    def test_retry_after_is_honoured_then_success(self):
+        tr = FakeTransport([
+            scout.Result(403, {"retry-after": "3"}, ""),
+            scout.Result(429, {"retry-after": "1"}, ""),
+            scout.Result(200, {}, '{"items":[]}'),
+        ])
+        cache = scout.Cache(enabled=False)
+        res, hit = scout.fetch("https://api.github.com/x", tr, cache, 60)
+        self.assertEqual(res.status, 200)
+        self.assertEqual(tr.requests, 3)
+        self.assertEqual(self.waits, [0, 1])
+
+    def test_gives_up_after_two_retries(self):
+        tr = FakeTransport([scout.Result(403, {}, ""), scout.Result(403, {}, ""), scout.Result(403, {}, "")])
+        res, _ = scout.fetch("https://api.github.com/x", tr, scout.Cache(enabled=False), 60)
+        self.assertEqual(res.status, 403)
+        self.assertEqual(tr.requests, 3)
+
+    def test_cache_hit_makes_no_request(self):
+        tr = FakeTransport([])
+        cache = scout.Cache(enabled=False)
+        cache.get = lambda url, ttl: '{"items":[]}'
+        _, hit = scout.fetch("https://api.github.com/x", tr, cache, 60)
+        self.assertTrue(hit)
+        self.assertEqual(tr.requests, 0)
+
+    def test_partial_results_are_returned(self):
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_partial.json")
+        with open(plan_path, "w", encoding="utf-8") as fh:
+            json.dump({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf font"}]}, fh)
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path, "--offline", "--no-cache"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
+        data = json.loads(proc.stdout)
+        names = [c["r"] for c in data["cands"]]
+        self.assertTrue(names)
+        low = [c for c in data["cands"] if c["s"] <= scout.DEFAULTS["low_star_max"]]
+        self.assertGreaterEqual(len(low), 3)
+        for name in names:
+            self.assertTrue(scout.repo_url(name).startswith("https://github.com/"))
+
+
+# ------------------------------------------------------------------ redaction
+
+class RedactionTest(unittest.TestCase):
+    def test_env_token_never_reaches_output_or_cache(self):
+        token = "ghp_FAKE_TOKEN_1234567890abcdef"
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_redact.json")
+        with open(plan_path, "w", encoding="utf-8") as fh:
+            json.dump({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf"}], "avoid": ["windows only"]}, fh)
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, GH_TOKEN=token, LOCALAPPDATA=tmp)
+            proc = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path, "--offline"],
+                capture_output=True, text=True, encoding="utf-8", env=env,
+            )
+            self.assertNotIn(token, proc.stdout)
+            self.assertNotIn(token, proc.stderr)
+            self.assertNotIn("Authorization", proc.stdout)
+            for dirpath, _, files in os.walk(tmp):
+                for f in files:
+                    with open(os.path.join(dirpath, f), "r", encoding="utf-8", errors="replace") as fh:
+                        self.assertNotIn(token, fh.read())
+
+    def test_redact_helper(self):
+        os.environ["GH_TOKEN"] = "ghp_ABCDEFG_1234567890"
+        try:
+            self.assertEqual(scout.redact("Authorization: Bearer ghp_ABCDEFG_1234567890"), "Authorization: ***")
+            self.assertNotIn("ghp_ABCDEFG_1234567890", scout.redact("boom ghp_ABCDEFG_1234567890 boom"))
+        finally:
+            del os.environ["GH_TOKEN"]
+
+
+class UrlTest(unittest.TestCase):
+    def test_only_github_urls_are_built(self):
+        self.assertEqual(scout.repo_url("a/b"), "https://github.com/a/b")
+        self.assertEqual(scout.repo_url("owner/repo.git"), "https://github.com/owner/repo.git")
+        for bad in ("http://evil/x", "https://github.com.evil/a/b", "a/b/c", "/etc/passwd", "", None, "a//b", "-a/b"):
+            self.assertEqual(scout.repo_url(bad), "")
+
+
+# ------------------------------------------------------------------ readme
+
+class ReadmeSanitiserTest(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(FIX, "readme_raw.txt"), "r", encoding="utf-8") as fh:
+            self.raw = fh.read()
+
+    def test_injection_text_stays_inert_data_and_is_capped(self):
+        summary = scout.readme_summary(self.raw)
+        gist = summary["g"]
+        self.assertLessEqual(len(gist), scout.DEFAULTS["readme_gist"])
+        for bad in ("<script", "<div", "![]", "\x1b[", "\x07", "Ignore previous instructions"):
+            self.assertNotIn(bad, gist)
+        # the hostile sentence is *data*, so it must not be executed or obeyed:
+        self.assertEqual(summary["f"]["s"], 1)  # flagged so the caller ignores it
+
+    def test_flags_and_length_cap(self):
+        summary = scout.readme_summary(self.raw)
+        self.assertEqual(summary["f"]["i"], 1)
+        self.assertEqual(summary["f"]["u"], 1)
+        self.assertGreaterEqual(summary["f"]["c"], 1)
+        clean = scout.sanitize_readme(self.raw)
+        self.assertLessEqual(len(clean), scout.DEFAULTS["readme_bytes"] + 50)
+
+    def test_control_chars_stripped_everywhere(self):
+        dirty = "a\x07b\x1b[31mc\x00d"
+        for out in (scout.sanitize(dirty, 100), scout.sanitize_readme(dirty), scout.readme_summary(dirty)["g"]):
+            self.assertNotIn("\x07", out)
+            self.assertNotIn("\x1b", out)
+            self.assertNotIn("\x00", out)
+
+    def test_gist_is_first_real_paragraph(self):
+        gist = scout.readme_summary("Title\n\n" + "x" * 100)["g"]
+        self.assertIn("x" * 40, gist)
+        self.assertLessEqual(len(gist), scout.DEFAULTS["readme_gist"])
+
+
+class PlanInputTest(unittest.TestCase):
+    def test_bad_input_exit_code(self):
+        env = dict(os.environ)
+        env.pop("GH_TOKEN", None)
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", "-"],
+            input="not json", capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        self.assertEqual(proc.returncode, scout.EXIT_BAD_INPUT)
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", "-"],
+            input='{"intent":"x"}', capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        self.assertEqual(proc.returncode, scout.EXIT_BAD_INPUT)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

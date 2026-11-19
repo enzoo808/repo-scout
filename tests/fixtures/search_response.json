@@ -1,0 +1,58 @@
+{
+  "_comment": "Synthetic GitHub search/repositories response shape. Not real data.",
+  "total_count": 4,
+  "incomplete_results": false,
+  "items": [
+    {
+      "full_name": "synthetic/one",
+      "description": "markdown pdf converter with custom fonts",
+      "stargazers_count": 77,
+      "language": "Python",
+      "topics": ["markdown", "pdf", "fonts", "extra-one", "extra-two", "extra-three"],
+      "pushed_at": "2026-08-08T12:00:00Z",
+      "license": {"spdx_id": "MIT", "key": "mit"},
+      "size": 300,
+      "archived": false,
+      "fork": false,
+      "watchers": 12345,
+      "default_branch": "main",
+      "owner": {"login": "synthetic", "id": 1}
+    },
+    {
+      "full_name": "../evil",
+      "description": "bad name is dropped",
+      "stargazers_count": 9,
+      "language": "Python",
+      "topics": [],
+      "pushed_at": "2026-08-08T12:00:00Z",
+      "license": null,
+      "size": 10,
+      "archived": false,
+      "fork": false
+    },
+    {
+      "full_name": "synthetic/zero-star-empty",
+      "description": "",
+      "stargazers_count": 0,
+      "language": "Python",
+      "topics": [],
+      "pushed_at": "2026-08-08T12:00:00Z",
+      "license": {"spdx_id": "NOASSERTION", "key": "other"},
+      "size": 10,
+      "archived": false,
+      "fork": false
+    },
+    {
+      "full_name": "synthetic/one",
+      "description": "duplicate of the first item, must dedup",
+      "stargazers_count": 77,
+      "language": "Python",
+      "topics": ["markdown"],
+      "pushed_at": "2026-08-08T12:00:00Z",
+      "license": {"spdx_id": "MIT", "key": "mit"},
+      "size": 300,
+      "archived": false,
+      "fork": false
+    }
+  ]
+}
