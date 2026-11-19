@@ -1,7 +1,7 @@
 # repo-scout
 
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="repo-scout banner: a Claude Code skill and CLI that find existing GitHub repositories, including 0-star ones" width="1280">
+  <img src="docs/assets/hero.svg" alt="repo-scout banner: a Claude Code skill and CLI that search GitHub for existing repositories" width="1280">
 </p>
 
 **Before you build it, find out who already did.**
@@ -12,9 +12,9 @@ A Claude Code skill and a plain CLI that search GitHub before you start building
 
 [Install](#install) · [Example](#example) · [Other agents](docs/agents/README.md) · [Türkçe](README.tr.md)
 
-- **Every query runs all three star tiers** (`>=50`, `1..49`, `0`), so 0-star repos are always searched; ≥3 slots are reserved for ≤5-star repos.
-- **One compact JSON** (8,000-character cap); the skill makes the agent answer in ≤12 lines: **REUSE / ADAPT / BUILD**, with real repository links.
-- **Read-only:** nothing is cloned, installed or run; public repositories only, `GET` only.
+- Searches GitHub for you and surfaces popular projects and lesser-known gems, not only the first page of results.
+- Gives you a clear verdict in 12 lines or fewer: **REUSE, ADAPT or BUILD**, with real links.
+- Safe by design: it only reads public GitHub data and never downloads or runs anything.
 
 ## Example
 
@@ -32,6 +32,8 @@ A Claude Code skill and a plain CLI that search GitHub before you start building
 ```bash
 git clone https://github.com/enzoo808/repo-scout.git
 ```
+
+No git? Use the green **Code** button > **Download ZIP** and copy its skill folder.
 
 **2. Copy the skill folder** - re-running this replaces files in place and never creates `repo-scout/repo-scout`.
 

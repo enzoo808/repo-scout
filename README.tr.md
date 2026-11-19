@@ -1,7 +1,7 @@
 # repo-scout
 
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="repo-scout banner: mevcut GitHub depolarını, 0 yıldızlılar dahil, bulur" width="1280">
+  <img src="docs/assets/hero.svg" alt="repo-scout banner: yazmadan önce mevcut GitHub depolarını bulur" width="1280">
 </p>
 
 **Yazmadan önce sor: bunu biri zaten yaptı mı?** Claude Code skill'i (açık [Agent Skills](https://agentskills.io) standardı) ve düz CLI; yazmaya başlamadan GitHub'da arar.
@@ -10,9 +10,9 @@
 
 [Kurulum](#kurulum) · [Örnek](#örnek) · [Diğer ajanlar](docs/agents/README.md) · [English](README.md)
 
-- **Her sorgu üç yıldız katmanını çalıştırır** (`>=50`, `1..49`, `0`); 0 yıldızlı depolar hep taranır, ≥3 yer ≤5 yıldızlı depolara ayrılır.
-- **Tek kompakt JSON** (8.000 karakter sınırı); skill ajanın ≤12 satırda **REUSE / ADAPT / BUILD** cevabı yazmasını sağlar, gerçek depo bağlantılarıyla.
-- **Salt okunur:** hiçbir şey klonlanmaz, kurulmaz veya çalıştırılmaz; yalnız herkese açık depolar, yalnız `GET`.
+- GitHub'da senin için arar; yalnızca ilk sonuç sayfasını değil, popüler projeleri ve az bilinen iyi projeleri de öne çıkarır.
+- 12 satır veya daha kısa bir cevapta net bir karar verir: **REUSE, ADAPT veya BUILD**, gerçek bağlantılarla.
+- Tasarımı gereği güvenli: yalnızca herkese açık GitHub verisini okur; hiçbir şeyi indirmez veya çalıştırmaz.
 
 ## Örnek
 <p align="center">
@@ -28,6 +28,7 @@
 ```bash
 git clone https://github.com/enzoo808/repo-scout.git
 ```
+Git yok mu? Yeşil **Code** düğmesi > **Download ZIP** ile indir; açılan klasördeki skill klasörünü kopyala.
 
 **2. Skill klasörünü kopyala** - komut tekrar çalıştırılırsa dosyaları yerinde yeniler, `repo-scout/repo-scout` oluşturmaz.
 
@@ -38,7 +39,6 @@ Copy-Item -Recurse -Force .\repo-scout\skill\* "$env:USERPROFILE\.claude\skills\
 ```
 
 macOS / Linux (bash veya zsh):
-
 ```bash
 mkdir -p ~/.claude/skills/repo-scout
 cp -r repo-scout/skill/. ~/.claude/skills/repo-scout/
