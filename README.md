@@ -38,14 +38,14 @@ Copy one folder. Nothing else.
 
 ```bash
 # bash / zsh
-git clone https://github.com/repo-scout/repo-scout.git
+git clone https://github.com/enzoo808/repo-scout.git
 mkdir -p ~/.claude/skills
 cp -r repo-scout/skill ~/.claude/skills/repo-scout
 ```
 
 ```powershell
 # PowerShell
-git clone https://github.com/repo-scout/repo-scout.git
+git clone https://github.com/enzoo808/repo-scout.git
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
 Copy-Item -Recurse -Force .\repo-scout\skill "$env:USERPROFILE\.claude\skills\repo-scout"
 ```
