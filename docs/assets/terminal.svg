@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="terminal-title terminal-desc">
+  <title id="terminal-title">repo-scout terminal output</title>
+  <desc id="terminal-desc">A terminal window showing the real repo-scout command and its compact JSON output from the live run on 2026-11-19, shortened.</desc>
+  <rect x="4" y="4" width="792" height="512" rx="14" fill="#0d1117" stroke="#30363d" stroke-width="2"/>
+  <line x1="4" y1="58" x2="796" y2="58" stroke="#21262d" stroke-width="1"/>
+  <circle cx="30" cy="31" r="6" fill="#ff5f56"/>
+  <circle cx="50" cy="31" r="6" fill="#ffbd2e"/>
+  <circle cx="70" cy="31" r="6" fill="#27c93f"/>
+  <text x="400" y="36" text-anchor="middle" font-family="ui-sans-serif, system-ui, Segoe UI, sans-serif" font-size="13" fill="#8b949e">repo-scout · scout.py</text>
+  <text x="32" y="92" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9"><tspan fill="#7ee787">$</tspan> python repo-scout/skill/scout.py --plan - --depth quick</text>
+  <text x="32" y="124" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">{"cands":[{"d":"Render Markdown to PDF matching the yzane</text>
+  <text x="32" y="148" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">Markdown-PDF VS Code extension \u2014 with Mermaid diagrams and</text>
+  <text x="32" y="172" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">embedded charts. CLI + AI-agent skill.","l":"JavaScript",</text>
+  <text x="32" y="196" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"lic":"MIT","p":"2026-07","r":"onsen-ai/markdown-pdf-skill",</text>
+  <text x="32" y="220" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"s":0,"sc":20.644,"t":["ai-skill","claude-code","cli",</text>
+  <text x="32" y="244" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"markdown","markdown-to-pdf"],"tier":"C",</text>
+  <text x="32" y="268" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"u":"https://github.com/onsen-ai/markdown-pdf-skill"},</text>
+  <text x="32" y="292" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">{"d":"Markdown to PDF from the command line. Right-click</text>
+  <text x="32" y="316" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">context menu integration.","l":"Python","lic":"GPL-3.0",</text>
+  <text x="32" y="340" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"p":"2026-10","r":"nathannncurtis/md-pdf-cli","s":0,"sc":18.722,</text>
+  <text x="32" y="364" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"t":["cli","markdown","pdf","python","windows"],"tier":"C",</text>
+  <text x="32" y="388" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"u":"https://github.com/nathannncurtis/md-pdf-cli"}],</text>
+  <text x="32" y="412" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"intent":"CLI that converts markdown to PDF with custom fonts",</text>
+  <text x="32" y="436" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"meta":{"auth":"gh","ch":0,"depth":"quick","ms":6392,"q":2,</text>
+  <text x="32" y="460" font-family="ui-monospace, Consolas, Menlo, monospace" font-size="17" fill="#c9d1d9">"req":19,"rr":30,"tiers":"ABC","truncated":false,"w":[]}}</text>
+</svg>
