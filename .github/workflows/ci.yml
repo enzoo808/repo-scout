@@ -15,7 +15,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # ubuntu-latest is 26.04, which has no Python 3.9 build;
+        # 24.04 still ships every version in the matrix
+        os: [ubuntu-24.04, windows-latest]
         python-version: ['3.9', '3.13']
     steps:
       # pinned to the commit SHA of the release named in the comment
