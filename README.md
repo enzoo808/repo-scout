@@ -204,4 +204,6 @@ and `python tools/check_answer.py` before opening a pull request.
 
 MIT - see `LICENSE`.
 
-Turkish summary: `README.tr.md`. Verified GitHub API facts: `docs/api-notes.md`.
+Turkish summary: `README.tr.md` (the short form, deliberately 60 lines or
+fewer; this English README is the long-form reference and is intentionally
+over that limit). Verified GitHub API facts: `docs/api-notes.md`.

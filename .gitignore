@@ -18,3 +18,8 @@ Thumbs.db
 # Local artefacts (never commit)
 *.local.md
 tmp/
+plan*.json
+RELEASE_NOTES.md
+.env
+*.pem
+*.key

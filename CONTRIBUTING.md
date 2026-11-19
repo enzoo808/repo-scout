@@ -22,10 +22,10 @@ python tools/check_skill.py
 python tools/check_answer.py
 ```
 
-CI runs the same three checks on Ubuntu and Windows with Python 3.9 and 3.13,
+CI runs the same four checks on Ubuntu and Windows with Python 3.9 and 3.13,
 with no network.
 
-If you change `skout.py`'s output keys, update `skill/SKILL.md`, the README
+If you change `scout.py`'s output keys, update `skill/SKILL.md`, the README
 answer format and `tests/test_scout.py` in the same commit.
 
 ## Adding a fixture

@@ -18,7 +18,8 @@ Answer one question: **does somebody already solve this?** Search GitHub, includ
    {"intent":"<one line>","queries":[{"keywords":"<3-6 words>","language":"<optional>","topic":"<optional>"}],"must":["<keyword>"],"avoid":["<keyword>"]}
    ```
 
-   Up to 6 queries: vary synonyms, the tool name, and the file format. Skip
+   Up to 6 queries: vary synonyms, the tool name, and the file format. Quick
+   mode silently keeps only the first 4; `--depth deep` runs all 6. Skip
    `language`/`topic` when they would only narrow the search to nothing.
 
 2. **Run the search** (one call). Replace `<skill dir>` with this skill's base
@@ -67,6 +68,6 @@ Answer one question: **does somebody already solve this?** Search GitHub, includ
 
 ## Flags
 
-`--depth deep` for 6 queries and more README fetches (still <= 24 requests),
-`--offline` (fixtures only, for tests), `--no-cache`, `--max-chars N`,
-`--version`, `--help`.
+`--depth deep` for up to 6 queries (quick keeps 4; worst case 31 requests:
+1 probe + 18 search + 12 README), `--offline` (fixtures only, for tests),
+`--no-cache`, `--max-chars N`, `--version`, `--help`.
