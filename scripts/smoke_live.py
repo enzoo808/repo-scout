@@ -39,7 +39,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--depth", choices=("quick", "deep"), default="quick")
     ap.add_argument("--pause", type=int, default=PAUSE)
-    ap.add_argument("--no-cache", action="store_true", help="cold run: ignore the cache (still writes it)")
+    ap.add_argument("--no-cache", action="store_true", help="cold run: cache fully disabled (nothing is written)")
     ap.add_argument("--out", help="write the summary as JSON to this file")
     args = ap.parse_args(argv)
 
