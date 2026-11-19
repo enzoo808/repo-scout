@@ -8,8 +8,13 @@
 
 ## Reporting a vulnerability
 
-Use GitHub's private vulnerability reporting on this repository's **Security**
-tab. Please do not open a public issue for a security problem.
+Use GitHub's private vulnerability reporting on this repository's
+**Security** tab (choose **Report a vulnerability**). Please do not post
+security details in a public issue.
+
+If you cannot see the reporting form, open a normal issue that only says
+you have a security report to share privately - no details - and a
+maintainer will offer you a private channel.
 
 Include: which file, what you expected, what happens, and a synthetic reproducer
 (no real tokens, no personal data).
