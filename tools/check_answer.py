@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks an answer text against the repo-scout answer contract.
 
-Contract (see skill/SKILL.md and README):
+Contract (see skill/SKILL.md and docs/how-it-works.md):
   * at most 12 non-empty lines
   * line 1 = REUSE / ADAPT / BUILD + reason
   * every owner/name mentioned exists in the result JSON the script printed
