@@ -560,6 +560,18 @@ def fit_budget(query_count, tiers, remaining, d=DEFAULTS):
     return count, kept, warnings
 
 
+def final_exit(selected, search_ok, budget_zero, warnings):
+    """SKILL.md contract: a search that ran and found nothing is exit 0 (BUILD).
+    Exit 4 only when no search succeeded; a budget that shrank the plan to
+    nothing is rate limiting (3), never a network failure."""
+    partial = any("budget" in w or "failed" in w or "bad JSON" in w for w in warnings)
+    if selected or search_ok:
+        return EXIT_RATE if partial else EXIT_OK
+    if budget_zero:
+        return EXIT_RATE
+    return EXIT_NETWORK
+
+
 # ---------------------------------------------------------------- pipeline
 
 def load_plan(source):
@@ -616,7 +628,7 @@ def collect(queries, tiers, transport, cache, now, d=DEFAULTS):
             if q:
                 jobs.append((qi, tier, q, search_url(q, d["per_page"])))
 
-    warnings, raw_items = [], []
+    warnings, raw_items, search_ok = [], [], False
 
     def run(job):
         qi, tier, q, url = job
@@ -634,6 +646,7 @@ def collect(queries, tiers, transport, cache, now, d=DEFAULTS):
             if err:
                 warnings.append(redact(err))
                 continue
+            search_ok = True
             qi, tier, q, _ = job
             for raw in items:
                 raw_items.append((tokenize(queries[qi]["keywords"]) or tokenize(q), tier, raw))
@@ -653,7 +666,7 @@ def collect(queries, tiers, transport, cache, now, d=DEFAULTS):
         for kw in keywords:
             if kw not in rep["_kw"]:
                 rep["_kw"].append(kw)
-    return list(repos.values()), warnings
+    return list(repos.values()), warnings, search_ok
 
 
 def enrich_readmes(repos, transport, cache, d=DEFAULTS):
@@ -767,6 +780,7 @@ def main(argv=None):
     warnings = []
     tiers = ["A", "B", "C"]
     now = datetime.now(timezone.utc)
+    budget_zero = False
 
     if args.offline:
         transport = OfflineTransport(os.path.join(root, "tests", "fixtures", "offline.json"))
@@ -779,9 +793,10 @@ def main(argv=None):
         budget = remaining if remaining is not None else DEFAULTS["search_limit_unauth"]
         count, tiers, budget_warnings = fit_budget(len(queries), tiers, budget)
         warnings.extend(budget_warnings)
+        budget_zero = bool(queries) and count == 0
         queries = queries[:count]
 
-    repos, collect_warnings = collect(queries, tiers, transport, cache, now)
+    repos, collect_warnings, search_ok = collect(queries, tiers, transport, cache, now)
     warnings.extend(collect_warnings)
 
     for rep in repos:
@@ -811,10 +826,7 @@ def main(argv=None):
     _, text, _ = build_output(intent, [to_candidate(r) for r in selected], meta, args.max_chars)
     sys.stdout.write(redact(text) + "\n")
 
-    if not selected:
-        return EXIT_NETWORK if transport.requests else EXIT_OK
-    partial = any("budget" in w or "failed" in w or "bad JSON" in w for w in warnings)
-    return EXIT_RATE if partial else EXIT_OK
+    return final_exit(selected, search_ok, budget_zero, warnings)
 
 
 if __name__ == "__main__":

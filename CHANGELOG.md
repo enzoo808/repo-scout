@@ -8,6 +8,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- A successful search that finds nothing now exits `0` (the `BUILD` path in
+  `SKILL.md`); exit `4` is only returned when no search request succeeded, and
+  a rate budget that shrinks the plan to zero queries exits `3`.
 - Repository searches are restricted to public repositories (`is:public` in
   every query); a `private` item that somehow reaches the pipeline is dropped,
   so private repositories are never fetched, cached or answered with.

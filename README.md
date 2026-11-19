@@ -78,8 +78,9 @@ python ~/.claude/skills/repo-scout/scout.py --plan plan.json --depth deep
 
 Flags: `--depth quick|deep`, `--offline` (fixtures only), `--no-cache`,
 `--max-chars N`, `--version`, `--help`.
-Exit codes: `0` ok, `2` bad input, `3` rate-limited with partial results,
-`4` network failure.
+Exit codes: `0` ok (an empty result is still ok - the answer is then `BUILD`),
+`2` bad input, `3` rate-limited with partial results, `4` no search request
+succeeded (say the search could not run; do not answer from memory).
 
 ## How it works
 

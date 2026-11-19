@@ -360,6 +360,56 @@ class RedactionTest(unittest.TestCase):
             del os.environ["GH_TOKEN"]
 
 
+# ------------------------------------------------------------------ exit codes
+
+class ExitCodeTest(unittest.TestCase):
+    def setUp(self):
+        self._sleep = scout._sleep_backoff
+        scout._sleep_backoff = lambda headers, attempt: None
+
+    def tearDown(self):
+        scout._sleep_backoff = self._sleep
+
+    def test_successful_but_empty_search_is_exit_zero(self):
+        # SKILL.md contract: empty result + exit 0 -> answer BUILD.
+        self.assertEqual(scout.final_exit([], True, False, []), scout.EXIT_OK)
+
+    def test_all_searches_failed_is_exit_four(self):
+        self.assertEqual(scout.final_exit([], False, False, []), scout.EXIT_NETWORK)
+
+    def test_budget_zero_is_rate_exit_not_network(self):
+        self.assertEqual(
+            scout.final_exit([], False, True, ["search budget 0: dropped one query"]),
+            scout.EXIT_RATE,
+        )
+
+    def test_partial_empty_search_is_rate_exit(self):
+        self.assertEqual(
+            scout.final_exit([], True, False, ["query 0 tier A failed (403)"]),
+            scout.EXIT_RATE,
+        )
+
+    def test_selected_with_warnings_is_rate_exit(self):
+        self.assertEqual(
+            scout.final_exit([{"r": "a/b"}], True, False, ["query 0 tier B failed (403)"]),
+            scout.EXIT_RATE,
+        )
+        self.assertEqual(scout.final_exit([{"r": "a/b"}], True, False, []), scout.EXIT_OK)
+
+    def test_collect_reports_whether_any_search_succeeded(self):
+        always_403 = FakeTransport([scout.Result(403, {}, "")] * 30)
+        repos, warns, ok = scout.collect(
+            [{"keywords": "md pdf"}], ["A", "B", "C"], always_403, scout.Cache(enabled=False), NOW)
+        self.assertFalse(ok)
+        self.assertEqual(repos, [])
+        self.assertTrue(all("failed" in w for w in warns))
+        empty_ok = FakeTransport([])  # exhausted script returns 200 with no items
+        repos, warns, ok = scout.collect(
+            [{"keywords": "md pdf"}], ["A", "B", "C"], empty_ok, scout.Cache(enabled=False), NOW)
+        self.assertTrue(ok)
+        self.assertEqual(repos, [])
+
+
 class UrlTest(unittest.TestCase):
     def test_only_github_urls_are_built(self):
         self.assertEqual(scout.repo_url("a/b"), "https://github.com/a/b")
