@@ -3,10 +3,11 @@
 > **Before you build it, find out who already did.**
 
 repo-scout is a GitHub repository search tool for people (and agents) who
-would rather reuse than reinvent: ask *"does a repo for this already
-exist?"* and it searches GitHub - **including the 0-star repositories that
-normal ranking buries** - then answers in 12 lines or fewer: **REUSE,
-ADAPT or BUILD**, with real links.
+would rather reuse than reinvent. The CLI takes *"does a repo for this
+already exist?"*, searches GitHub - **including the 0-star repositories
+that normal ranking buries** - and returns one compact JSON of real
+candidates. An agent using the skill turns that JSON into an answer of 12
+lines or fewer: **REUSE, ADAPT or BUILD**, with real links.
 
 [![CI - build and unit tests, Ubuntu and Windows](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml)
 [![License - MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -16,7 +17,8 @@ ADAPT or BUILD**, with real links.
 Ship it as a **Claude Code skill** (one folder to copy), call it as a plain
 **CLI** from any other coding agent, or type the commands yourself.
 [Türkçe özet](README.tr.md) · [Quick start](#quick-start) ·
-[Example output](#example-one-real-search) · [Works with](#works-with)
+[Example output](#example-one-real-search) ·
+[Agent setup guides](#agent-setup-guides)
 
 ## Why
 
@@ -38,8 +40,8 @@ the long tail stays invisible. repo-scout is built to see that long tail:
 > loads small instruction folders from `~/.claude/skills/`. repo-scout is
 > one: the instructions in `skill/SKILL.md` plus one Python script,
 > `skill/scout.py`. The same folder follows the open
-> [Agent Skills](https://agentskills.io) standard, so other agents read it
-> too - see [Works with](#works-with).
+> [Agent Skills](https://agentskills.io) standard, so other agents can load
+> it too - see [Agent setup guides](#agent-setup-guides).
 
 ## Quick start
 
@@ -198,15 +200,15 @@ evaluated with a live agent session (`evals/RESULTS.md`).
 
 </details>
 
-## Works with
+## Agent setup guides
 
-repo-scout is a plain CLI, so it runs under any agent that can execute a
-shell command - and the `skill/` folder follows the open
-[Agent Skills](https://agentskills.io) standard, so many tools load it
-natively. Per-tool setup guides, each citing the vendor's own documentation
-with the date it was read: **Claude Code, Codex, OpenCode, Gemini CLI,
-Cursor, GitHub Copilot, Windsurf, Cline, Aider**, and a generic page whose
-every command was executed on Windows 11 (PowerShell and bash):
+The CLI is agent-agnostic - one command, one compact JSON - so it also runs
+under any agent that can execute a shell command. The `skill/` folder
+follows the open [Agent Skills](https://agentskills.io) standard, and
+per-tool setup guides - each citing the vendor's own documentation with the
+date it was read - cover **Claude Code, Codex, OpenCode, Gemini CLI,
+Cursor, GitHub Copilot, Windsurf, Cline and Aider**, plus a generic page
+whose every command was executed on Windows 11 (PowerShell and bash):
 [docs/agents/README.md](docs/agents/README.md).
 
 ## Limits

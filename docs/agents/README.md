@@ -1,7 +1,7 @@
 # Using repo-scout with AI coding agents
 
 repo-scout is a plain Python CLI, `skill/scout.py`: a plan goes in, one
-compact JSON comes out. **Any agent that can run a shell command can use
+compact JSON comes out. **Any agent that can run a shell command can run
 it.** What varies between tools is only the thin layer that teaches your
 agent when to call it: a skill folder, an instruction file, or nothing.
 

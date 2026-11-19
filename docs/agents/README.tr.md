@@ -1,7 +1,7 @@
 # repo-scout'un AI kodlama ajanlarıyla kullanımı (Türkçe indeks)
 
-repo-scout düz bir Python CLI'ıdır: shell komutu çalıştırabilen **her ajan**
-kullanabilir. Araçtan araca değişen tek şey, ajanınıza bu komutu ne zaman
+repo-scout düz bir Python CLI'ıdır: shell komutu çalıştırabilen her ajan
+bunu çalıştırabilir. Araçtan araca değişen tek şey, ajanınıza bu komutu ne zaman
 çağıracağını öğreten ince katmandır (skill klasörü, AGENTS.md parçası ya da
 hiçbiri). Tam metin İngilizcedir; bu sayfa yalnızca yol gösterir.
 
