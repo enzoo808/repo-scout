@@ -12,9 +12,9 @@ A Claude Code skill and a plain CLI that search GitHub before you start building
 
 [Install](#install) · [Example](#example) · [Other agents](docs/agents/README.md) · [Türkçe](README.tr.md)
 
-- Searches GitHub for you and surfaces popular projects and lesser-known gems, not only the first page of results.
+- Searches GitHub for you and surfaces both popular projects and lesser-known gems.
 - Gives you a clear verdict in 12 lines or fewer: **REUSE, ADAPT or BUILD**, with real links.
-- Safe by design: it only reads public GitHub data and never downloads or runs anything.
+- Safe by design: it only reads public GitHub data and never clones, installs or runs anything.
 
 ## Example
 

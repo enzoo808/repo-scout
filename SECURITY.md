@@ -26,7 +26,7 @@ Include: which file, what you expected, what happens, and a synthetic reproducer
 - Repository descriptions, topics and README text are length-capped, stripped of
   control characters and ANSI escapes, and never executed or obeyed. Text like
   "ignore previous instructions" stays inert data; the script only counts it.
-- The script never clones, installs, downloads or runs anything it finds. Only
+- The script never clones, installs or runs anything it finds. Only
   `https://github.com/<owner>/<repo>` links are produced, after a regex check on
   `owner/name`.
 - No token is ever read from disk: authentication is `gh api` first, then

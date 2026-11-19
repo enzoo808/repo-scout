@@ -10,9 +10,9 @@
 
 [Kurulum](#kurulum) · [Örnek](#örnek) · [Diğer ajanlar](docs/agents/README.md) · [English](README.md)
 
-- GitHub'da senin için arar; yalnızca ilk sonuç sayfasını değil, popüler projeleri ve az bilinen iyi projeleri de öne çıkarır.
+- GitHub'da senin için arar; popüler projeleri ve az bilinen iyi projeleri birlikte öne çıkarır.
 - 12 satır veya daha kısa bir cevapta net bir karar verir: **REUSE, ADAPT veya BUILD**, gerçek bağlantılarla.
-- Tasarımı gereği güvenli: yalnızca herkese açık GitHub verisini okur; hiçbir şeyi indirmez veya çalıştırmaz.
+- Tasarımı gereği güvenli: yalnızca herkese açık GitHub verisini okur; hiçbir şeyi klonlamaz, kurmaz veya çalıştırmaz.
 
 ## Örnek
 <p align="center">

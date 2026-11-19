@@ -35,7 +35,7 @@
   HTML, badges, links, ANSI and control characters, length-capped, never
   executed or obeyed. A README saying "ignore previous instructions"
   stays inert text and is only counted.
-- **Nothing is cloned, installed, downloaded or run.** Only
+- **Nothing is cloned, installed or run.** Only
   `https://github.com/<owner>/<repo>` links are produced, after a regex
   check on `owner/name`.
 - The cache lives in your OS user cache directory, stores only public API
