@@ -1,0 +1,51 @@
+{
+  "_comment": "Answer-contract cases. Result JSONs come from the SYNTHETIC offline fixture pool (evals/make_results.py), so the repository names are synthetic; the checker only validates the answer contract: line count, verdict, no invented repo, why-length, caveat, language.",
+  "cases": [
+    {
+      "id": 1,
+      "lang": "en",
+      "prompt": "I want a CLI that converts markdown to PDF with custom fonts",
+      "result": "evals/results/case1.json",
+      "good_answer": "REUSE - a maintained Python CLI already converts markdown to PDF with your own fonts.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 renders markdown to PDF, custom font files supported\nsynthetic/md2pdf-rs \u00b7 \u260523 \u00b7 Rust \u00b7 pushed 2026-03 \u00b7 MIT \u2014 fast renderer with font fallback, different language\nsynthetic/md-font-pack \u00b7 \u26051 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 0BSD \u2014 font packs made for markdown PDF export\nsynthetic/md-pdf-lab \u00b7 \u26050 \u00b7 Python \u00b7 pushed 2026-06 \u00b7 Apache-2.0 \u2014 small experiment with pluggable font loader\ncaveat: 1 query x 3 star tiers (12 months for 0-star), offline fixtures.",
+      "bad_invented": "REUSE - use this instead.\nnot-in-results/md2pdf-awesome \u00b7 \u2605900 \u00b7 Python \u00b7 pushed 2026-01 \u00b7 MIT \u2014 invented repository that the script never returned\ncaveat: 1 query x 3 star tiers.",
+      "bad_too_long": "REUSE - several exist.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 this project converts markdown to pdf with custom fonts and also does themes\n1 one\n2 two\n3 three\n4 four\n5 five\n6 six\n7 seven\n8 eight\n9 nine\n10 ten\n11 eleven\ncaveat: too many lines."
+    },
+    {
+      "id": 2,
+      "lang": "en",
+      "prompt": "Is there something like a lightweight self-hosted RSS reader with a web UI?",
+      "result": "evals/results/case2.json",
+      "good_answer": "ADAPT - closest matches are markdown/PDF tools in the fixture pool, none is an RSS reader yet.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 same CLI shape, different domain\nsynthetic/md-pdf-lab \u00b7 \u26050 \u00b7 Python \u00b7 pushed 2026-06 \u00b7 Apache-2.0 \u2014 small self-hosted tool you could fork\ncaveat: 1 query x 3 star tiers, synthetic fixture pool only.",
+      "bad_invented": "REUSE - this one fits.\nfresh/rss-reader-ultra \u00b7 \u26052000 \u00b7 Go \u00b7 pushed 2026-05 \u00b7 MIT \u2014 invented, not in the result JSON\ncaveat: 1 query x 3 star tiers."
+    },
+    {
+      "id": 3,
+      "lang": "en",
+      "prompt": "Find existing projects for parsing Turkish invoice PDFs into JSON",
+      "result": "evals/results/case3.json",
+      "good_answer": "BUILD - nothing in the returned set parses invoices; only generic PDF tooling came back.\nsynthetic/pandoc-wrapper \u00b7 \u26054000 \u00b7 Shell \u00b7 pushed 2026-10 \u00b7 GPL-3.0 \u2014 wrapper around a big document toolchain\nsynthetic/md2pdf-rs \u00b7 \u260523 \u00b7 Rust \u00b7 pushed 2026-03 \u00b7 MIT \u2014 PDF output, not invoice parsing\ncaveat: 1 query x 3 star tiers; keyword coverage for invoice+Turkish may be weak."
+    },
+    {
+      "id": 4,
+      "lang": "tr",
+      "prompt": "Excel dosyasini JSON'a ceviren kucuk bir kutuphane var mi?",
+      "result": "evals/results/case4.json",
+      "good_answer": "BUILD - dönen sonuçlar Excel'e değil, markdown/PDF araçlarına ait olduğu için hazır kütüphane yok.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 benzer CLI kalıbı, ancak farklı alan\nsynthetic/md-font-pack \u00b7 \u26051 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 0BSD \u2014 küçük ve tek işlevli, örnek olarak uygun\ncaveat: 1 sorgu x 3 yıldız katmanı; sentetik veri kümesi kullanıldı.",
+      "bad_invented": "REUSE - şu kütüphane tam uyuyor.\nuydurma/excel2json \u00b7 \u2605300 \u00b7 Python \u00b7 pushed 2026-04 \u00b7 MIT \u2014 sonuç JSON'unda olmayan uydurma depo\ncaveat: 1 sorgu x 3 katman."
+    },
+    {
+      "id": 5,
+      "lang": "tr",
+      "prompt": "sqlite veritabani icin otomatik migration ureten bir arac ariyorum",
+      "result": "evals/results/case5.json",
+      "good_answer": "BUILD - migration üreten bir araç dönen sonuçlarda yok gibi görünüyor.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 olgun Python CLI yapısı için referans\nsynthetic/fontbook-md \u00b7 \u26052 \u00b7 Go \u00b7 pushed 2026-08 \u00b7 no license \u2014 lisans yok, dikkatli kullanın\ncaveat: 1 sorgu x 3 yıldız katmanı; sqlite anahtar kelimesi kapsanmış olmayabilir."
+    },
+    {
+      "id": 6,
+      "lang": "tr",
+      "prompt": "docker compose dosyalarini Kubernetes manifest'ine ceviren bir arac var mi?",
+      "result": "evals/results/case6.json",
+      "good_answer": "ADAPT - doğrudan compose->manifest aracı dönmedi, ancak benzer dönüştürücüler var.\nsynthetic/pandoc-wrapper \u00b7 \u26054000 \u00b7 Shell \u00b7 pushed 2026-10 \u00b7 GPL-3.0 \u2014 GPL-3.0 lisansı kısıtlayıcı olabilir\nsynthetic/md-pdf-lab \u00b7 \u26050 \u00b7 Python \u00b7 pushed 2026-06 \u00b7 Apache-2.0 \u2014 küçük dönüştürücü, uyarlanabilir\ncaveat: 1 sorgu x 3 yıldız katmanı, sentetik havuz."
+    }
+  ]
+}
