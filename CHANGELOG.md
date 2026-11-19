@@ -8,6 +8,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- `tools/check_answer.py` now checks repository names on every line,
+  including the verdict line, where an invented name used to slip through
+  (prose pairs like "markdown/PDF" are not flagged).
+- Response headers from the unauthenticated transport are lower-cased, so
+  `Retry-After` and `x-ratelimit-*` are honoured as documented. A rate probe
+  that itself gets a 403/429 now plans zero search requests instead of
+  hammering, and a failed probe means the smaller anonymous budget. `--offline`
+  never reads or writes the real cache, so synthetic fixtures cannot leak
+  into a later live run.
 - Plan input is read as bytes and a UTF-8 or UTF-16 BOM is detected and
   stripped, so `--plan -` and `--plan <file>` work from Windows PowerShell 5.1
   (its pipes, redirects and `Set-Content -Encoding utf8` all add a BOM).

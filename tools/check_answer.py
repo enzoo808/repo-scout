@@ -24,6 +24,9 @@ MAX_LINES = 12
 MAX_WHY_WORDS = 14
 VERDICTS = ("REUSE", "ADAPT", "BUILD")
 NAME_RE = re.compile(r"\b[A-Za-z0-9._-]{1,39}/[A-Za-z0-9._-]{1,100}\b")
+# a repository slug almost always carries a dash, dot or digit; prose pairs
+# like "markdown/PDF" or "input/output" do not and must not be flagged
+SLUG_RE = re.compile(r"[-._0-9]")
 TR_WORDS = ("için", "var mı", "veya", "ancak", "bir", "olarak", "ile", "yok", "gibi")
 TR_RE = re.compile(r"\b(?:%s)\b" % "|".join(TR_WORDS))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -40,12 +43,14 @@ def check(answer, case, allowed_names):
         problems.append("line 1 must start with REUSE, ADAPT or BUILD")
 
     mentioned = set()
-    for line in lines[1:]:
+    for i, line in enumerate(lines):
+        # line 1 included: a repository name is only valid anywhere if the
+        # result JSON actually returned it
         for name in NAME_RE.findall(line):
             mentioned.add(name)
-            if name not in allowed_names:
+            if name not in allowed_names and SLUG_RE.search(name):
                 problems.append("invented or unknown repository: %s" % name)
-        if "\u2014" in line:
+        if i and "\u2014" in line:
             tail = line.split("\u2014", 1)[1]
             if len(tail.split()) > MAX_WHY_WORDS:
                 problems.append("why-it-fits too long (%d words > %d)" % (len(tail.split()), MAX_WHY_WORDS))

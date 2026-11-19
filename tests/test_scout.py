@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skill"))
@@ -81,6 +82,23 @@ class BudgetTest(unittest.TestCase):
         _, tiers, _ = scout.fit_budget(4, ["A", "B", "C"], 3)
         self.assertEqual(tiers, ["C"])
         self.assertLessEqual(len(scout.fit_budget(4, ["A", "B", "C"], 3)[1]) * 4, 4)
+        self.assertEqual(scout.fit_budget(4, ["A", "B", "C"], 0)[0], 0)  # no queries planned
+
+
+class BudgetProbeTest(unittest.TestCase):
+    def test_probe_rate_limited_is_zero(self):
+        # a 403 probe means "stop": never plan a full run against it
+        tr = FakeTransport([scout.Result(403, {}, "")])
+        self.assertEqual(scout.probe_search_budget(tr), 0)
+
+    def test_probe_header_fallback_is_used(self):
+        tr = FakeTransport([scout.Result(200, {"x-ratelimit-remaining": "7"}, "not json")])
+        self.assertEqual(scout.probe_search_budget(tr), 7)
+
+    def test_probe_failure_returns_none(self):
+        # the caller then assumes the anonymous budget, not the auth one
+        tr = FakeTransport([scout.Result(error="URLError: dead")])
+        self.assertIsNone(scout.probe_search_budget(tr))
 
 
 # ------------------------------------------------------------------ filters
@@ -329,6 +347,48 @@ class TransportTest(unittest.TestCase):
             self.assertTrue(scout.repo_url(name).startswith("https://github.com/"))
 
 
+class UrllibHeaderCaseTest(unittest.TestCase):
+    def test_urllib_lowercases_response_headers(self):
+        # urllib hands back title-cased headers (X-RateLimit-Remaining);
+        # the code looks them up lowercase, so they must be normalised
+        saved = {k: os.environ[k] for k in ("GH_TOKEN", "GITHUB_TOKEN") if k in os.environ}
+        os.environ.pop("GH_TOKEN", None)
+        os.environ.pop("GITHUB_TOKEN", None)
+        try:
+            with mock.patch("scout.gh_available", return_value=False):
+                tr = scout.Transport()
+            resp = mock.MagicMock()
+            resp.status = 200
+            resp.headers = {"X-RateLimit-Remaining": "7", "Retry-After": "2"}
+            resp.read.return_value = b"{}"
+            resp.__enter__.return_value = resp
+            with mock.patch("urllib.request.urlopen", return_value=resp):
+                res = tr._urllib("https://api.github.com/x", "application/json")
+            self.assertEqual(res.headers.get("x-ratelimit-remaining"), "7")
+            self.assertEqual(res.headers.get("retry-after"), "2")
+        finally:
+            os.environ.update(saved)
+
+
+class OfflineCacheTest(unittest.TestCase):
+    def test_offline_run_never_touches_the_cache(self):
+        # synthetic fixture responses must never land in the real cache,
+        # where a later live run could read them back as if they were real
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_offcache.json")
+        with open(plan_path, "w", encoding="utf-8") as fh:
+            json.dump({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf"}]}, fh)
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, LOCALAPPDATA=tmp, XDG_CACHE_HOME=tmp)
+            env.pop("GH_TOKEN", None)
+            proc = subprocess.run(
+                [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path, "--offline"],
+                capture_output=True, text=True, encoding="utf-8", env=env,
+            )
+            self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
+            written = [os.path.join(d, f) for d, _, fs in os.walk(tmp) for f in fs]
+            self.assertEqual(written, [])
+
+
 # ------------------------------------------------------------------ redaction
 
 class RedactionTest(unittest.TestCase):
@@ -338,7 +398,7 @@ class RedactionTest(unittest.TestCase):
         with open(plan_path, "w", encoding="utf-8") as fh:
             json.dump({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf"}], "avoid": ["windows only"]}, fh)
         with tempfile.TemporaryDirectory() as tmp:
-            env = dict(os.environ, GH_TOKEN=token, LOCALAPPDATA=tmp)
+            env = dict(os.environ, GH_TOKEN=token, LOCALAPPDATA=tmp, XDG_CACHE_HOME=tmp)
             proc = subprocess.run(
                 [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path, "--offline"],
                 capture_output=True, text=True, encoding="utf-8", env=env,

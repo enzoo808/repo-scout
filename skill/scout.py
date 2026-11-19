@@ -461,14 +461,16 @@ class Transport(object):
         try:
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 body = resp.read().decode("utf-8", "replace")
-                return Result(resp.status, dict(resp.headers.items()), body)
+                # urllib title-cases header names; callers look them up lowercase
+                return Result(resp.status, {k.lower(): v for k, v in resp.headers.items()}, body)
         except urllib.error.HTTPError as exc:
             body = ""
             try:
                 body = exc.read().decode("utf-8", "replace")
             except Exception:
                 pass
-            return Result(exc.code, dict(exc.headers.items()) if exc.headers else {}, body)
+            norm = {k.lower(): v for k, v in exc.headers.items()} if exc.headers else {}
+            return Result(exc.code, norm, body)
         except urllib.error.URLError as exc:
             return Result(error=redact("URLError: %s" % exc.reason))
 
@@ -529,18 +531,21 @@ def redact(text):
 # ---------------------------------------------------------------- rate budget
 
 def probe_search_budget(transport, d=DEFAULTS):
+    """Remaining search requests this minute. 0 when the probe itself was
+    rate limited (plan nothing rather than hammer), None when the probe
+    failed (the caller then assumes the smaller anonymous budget)."""
     res = transport.get(API_ROOT + "/rate_limit")
+    if res.status in (403, 429):
+        return 0
     try:
         payload = json.loads(res.body or "{}")
-        remaining = payload["resources"]["search"]["remaining"]
+        return int(payload["resources"]["search"]["remaining"])
     except (ValueError, KeyError, TypeError):
-        remaining = None
-    if remaining is None:
-        hdr = res.headers.get("x-ratelimit-remaining")
-        remaining = int(hdr) if hdr and hdr.isdigit() else None
-    if remaining is None:
-        remaining = d["search_limit_auth"] if transport.mode != "offline" else 999
-    return int(remaining)
+        pass
+    hdr = res.headers.get("x-ratelimit-remaining")
+    if hdr and hdr.isdigit():
+        return int(hdr)
+    return None
 
 
 def fit_budget(query_count, tiers, remaining, d=DEFAULTS):
@@ -791,7 +796,9 @@ def main(argv=None):
     must = [k.lower() for k in (plan.get("must") or []) if isinstance(k, str)][:6]
     avoid = [k.lower() for k in (plan.get("avoid") or []) if isinstance(k, str)][:6]
 
-    cache = Cache(enabled=not args.no_cache)
+    # offline mode must never read or write the real cache: synthetic fixture
+    # responses landing there could be served to a later live run
+    cache = Cache(enabled=not (args.no_cache or args.offline))
     warnings = []
     tiers = ["A", "B", "C"]
     now = datetime.now(timezone.utc)
