@@ -1,12 +1,12 @@
 ---
 name: repo-scout
-description: Find existing GitHub repositories, including ones with 0 stars, that already solve what the user wants to build. Use when the user asks "does a repo for this already exist", wants to find existing projects for an idea, asks is there something like this, says do not reinvent or surely someone built this, or describes anything to build where reusing or adapting an existing project beats starting from scratch. Always returns a REUSE, ADAPT or BUILD verdict followed by matching repositories, in 12 lines or fewer.
+description: Find existing GitHub repositories that already solve what the user wants to build. Use when the user asks "does a repo for this already exist", wants to find existing projects for an idea, asks is there something like this, says do not reinvent or surely someone built this, or describes anything to build where reusing or adapting an existing project beats starting from scratch. Always returns a REUSE, ADAPT or BUILD verdict followed by matching repositories, in 12 lines or fewer.
 ---
 
 # repo-scout
 
 Answer one question: **does somebody already solve this?** Search GitHub, including
-0-star repositories, then answer in 12 lines or fewer. Never invent a repository.
+lesser-known repositories, then answer in 12 lines or fewer. Never invent a repository.
 
 ## Flow (at most 3 steps; do not improvise extra steps)
 
@@ -65,6 +65,12 @@ Answer one question: **does somebody already solve this?** Search GitHub, includ
   (say the search could not run; do not answer from memory).
 - Empty result with exit 0: answer `BUILD` in one line plus the caveat line. No
   repository names, no guessing.
+
+## Requirements
+
+- Python 3.9+ on the machine that runs the agent (standard library only).
+- Outbound HTTPS access to `api.github.com`.
+- Optional: a logged-in `gh` CLI or a `GH_TOKEN`/`GITHUB_TOKEN` environment variable; this raises the search budget from 10 to 30 requests/minute. Everything works without it.
 
 ## Flags
 

@@ -25,6 +25,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   preview.
 - Claude Code install commands copy the skill folder's contents, so
   re-running them no longer nests `repo-scout/repo-scout`.
+- `skill/SKILL.md` words the low-star angle as "lesser-known repositories"
+  in the frontmatter description and the intro, and gains the
+  `## Requirements` section the distributed package already carries
+  (Python 3.9+, `api.github.com`, optional `gh`/`GH_TOKEN`), so the
+  repository and the package share one SKILL.md. The "keep low-star
+  results visible" rule is unchanged.
 
 ## [0.1.0] - 2026-11-19
 

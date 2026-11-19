@@ -32,5 +32,13 @@ class PhantomOwnerUrlTest(unittest.TestCase):
         self.assertGreater(seen, 10)  # the walk really read files
 
 
+class SkillRequirementsTest(unittest.TestCase):
+    def test_skill_md_keeps_the_requirements_section(self):
+        # the distributed package copies SKILL.md byte-for-byte; dropping
+        # this section would fork the two files again
+        with open(os.path.join(ROOT, "skill", "SKILL.md"), "r", encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r"(?m)^## Requirements\s*$")
+
+
 if __name__ == "__main__":
     unittest.main()
