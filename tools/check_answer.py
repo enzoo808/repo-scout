@@ -72,6 +72,19 @@ def load_case(case):
     return {c["r"] for c in data.get("cands", [])}
 
 
+def read_answer(path):
+    """Answer-file bytes -> text. Windows PowerShell 5.1 redirects ('>') send
+    UTF-16 LE with a BOM, and 'Out-File -Encoding utf8' adds a UTF-8 BOM;
+    both are detected and decoded, everything else behaves as before."""
+    with open(path, "rb") as fh:
+        data = fh.read()
+    if data.startswith(b"\xef\xbb\xbf"):
+        return data.decode("utf-8-sig")
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return data.decode("utf-16")
+    return data.decode("utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--id", type=int, help="only check this case id")
@@ -87,8 +100,7 @@ def main(argv=None):
             continue
         allowed = load_case(case)
         if args.answer:
-            with open(args.answer, "r", encoding="utf-8") as fh:
-                text = fh.read()
+            text = read_answer(args.answer)
             problems = check(text, case, allowed)
             print("case %d %s: %s" % (case["id"], case["lang"], "PASS" if not problems else "FAIL"))
             for p in problems:

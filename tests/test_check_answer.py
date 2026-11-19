@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Regression tests for tools/check_answer.py (the answer contract checker)."""
+import contextlib
+import io
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +18,14 @@ GOOD = (
     "caveat: 2 queries, 12 requests, budget ok."
 )
 ALLOWED = {"owner/real-one", "owner/real-two"}
+
+# the --answer path goes through main(), which validates names against
+# case 1's real result JSON (evals/results/case1.json)
+FILE_GOOD = (
+    "REUSE - a maintained Python CLI already does this.\n"
+    "synthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 MIT - renders markdown to PDF\n"
+    "caveat: 1 query, budget ok."
+)
 
 
 class AnswerCheckTest(unittest.TestCase):
@@ -36,6 +47,32 @@ class AnswerCheckTest(unittest.TestCase):
         # "markdown/PDF" reads as a phrase, not a repository slug
         text = GOOD.replace("REUSE -", "REUSE - it converts markdown/PDF,")
         self.assertEqual(check_answer.check(text, self.case(), ALLOWED), [])
+
+
+class AnswerFileBomTest(unittest.TestCase):
+    """--answer file reading must survive Windows PowerShell 5.1 output:
+    '>' redirection sends UTF-16 LE with a BOM, 'Out-File -Encoding utf8'
+    adds a UTF-8 BOM."""
+
+    def _run(self, raw):
+        path = os.path.join(tempfile.gettempdir(), "answer_bom.txt")
+        with open(path, "wb") as fh:
+            fh.write(raw)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = check_answer.main(["--id", "1", "--answer", path])
+        return rc
+
+    def test_utf8_bom_answer_file_is_accepted(self):
+        # 'Out-File -Encoding utf8' in Windows PowerShell 5.1 writes a BOM
+        self.assertEqual(self._run(FILE_GOOD.encode("utf-8-sig")), 0)
+
+    def test_utf16_bom_answer_file_is_accepted(self):
+        # PowerShell 5.1 '>' redirection sends UTF-16 LE with a BOM
+        self.assertEqual(self._run(FILE_GOOD.encode("utf-16")), 0)
+
+    def test_plain_utf8_answer_file_still_works(self):
+        self.assertEqual(self._run(FILE_GOOD.encode("utf-8")), 0)
 
 
 if __name__ == "__main__":
