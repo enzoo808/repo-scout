@@ -605,5 +605,18 @@ class PlanInputTest(unittest.TestCase):
         self.assertEqual(proc.returncode, scout.EXIT_BAD_INPUT)
 
 
+# ------------------------------------------------------------------ version
+
+
+class VersionTest(unittest.TestCase):
+    def test_version_reports_0_1_1(self):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--version"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(proc.returncode, scout.EXIT_OK)
+        self.assertEqual(proc.stdout.strip(), "repo-scout 0.1.1")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
