@@ -1,53 +1,60 @@
 # repo-scout (Türkçe özet)
 
-**Yazmadan önce soru: bunu biri zaten yaptı mı?** Claude Code skill'i; GitHub'da **0 yıldızlı depolar dahil** arar ve 12 satırda cevap verir: yeniden kullan, uyarla ya da yaz. Ayrıntılı sürüm: [README.md](./README.md).
+**Yazmadan önce sor: bunu biri zaten yaptı mı?** GitHub araması — sıradan
+sıralamanın kolay göstermediği **0 yıldızlı depolar dahil** — ve ≤12
+satırlık cevap: REUSE / ADAPT / BUILD. Ayrıntılı vitrin:
+[README.md](./README.md)
 
-## Neden
+[![CI](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml) [![MIT lisansı](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](./CONTRIBUTING.md) [![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-7c3aed.svg)](./skill/SKILL.md)
 
-- **Yıldızsız çoğunluk dahil.** Her sorgu üç katmanda çalışır (`stars:>=50`, `stars:1..49`, `stars:0`); en az 3 sonuç yeri 5 ve altı yıldızlı depolara ayrılır.
-- **Ucuz ve hızlı.** Tek betik çağrısı, 8.000 karakterle sınırlı tek JSON; modele ham GitHub JSON'u ulaşmaz.
-- **Güvenli tasarım.** Bulunan hiçbir şey klonlanmaz, kurulmaz, çalıştırılmaz.
+## Neden ve nasıl
 
-## Kurulum (tek klasör kopyala)
+- Her sorgu üç yıldız katmanı (`>=50`, `1..49`, `0`) çalıştırır; 0 yıldız
+  süpürmesi asla düşmez, ≥3 yer 5 ve altı yıldızlı depolara ayrılır.
+- Tek çağrı, 8.000 karakterle sınırlı tek JSON; modele ham GitHub verisi
+  ulaşmaz; hiçbir şey klonlanmaz, kurulmaz veya çalıştırılmaz; GitHub'dan
+  gelen metin güvenilir olmayan veri olarak temizlenir.
+- "Skill" = Claude Code'ın `~/.claude/skills/` altından yüklediği talimat
+  klasörü; repo-scout tek klasördür ve açık
+  [Agent Skills](https://agentskills.io) standardını izler. Düz CLI olarak
+  da her shell çalıştıran ajanda çalışır — kılavuzlar:
+  [docs/agents/](./docs/agents/README.md) ·
+  [Türkçe indeks](./docs/agents/README.tr.md).
+
+## Kurulum (tek klasör) ve ilk arama
 
 ```bash
-mkdir -p ~/.claude/skills && cp -r skill ~/.claude/skills/repo-scout
+git clone https://github.com/enzoo808/repo-scout.git
+mkdir -p ~/.claude/skills && cp -r repo-scout/skill ~/.claude/skills/repo-scout
 ```
 
 ```powershell
+git clone https://github.com/enzoo808/repo-scout.git
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
-Copy-Item -Recurse -Force .\skill "$env:USERPROFILE\.claude\skills\repo-scout"
+Copy-Item -Recurse -Force .\repo-scout\skill "$env:USERPROFILE\.claude\skills\repo-scout"
 ```
 
-Python 3.9+, sadece standart kütüphane. `gh` girişliyse veya `GH_TOKEN` varsa 30 arama/dk; yoksa girişsiz 10 arama/dk.
-
-## Kullanım
-
-Betik elle çağrılmaz; isteğini yazarsın, skill devralır. PowerShell 5.1 notu: plan'ı borulamak (`--plan -`) veya `Set-Content -Encoding utf8` ile yazmak UTF-8/UTF-16 BOM ekler; `scout.py` BOM'u tanır ve ayıklar, iki yol da çalışır.
-
-Örnek: *"markdown'ı özel fontlarla PDF'e çeviren bir CLI var mı?"* Cevap (örnek, elle yazılmış; gerçek ajan çıktısı değil):
+Claude Code oturumunda sor: *"markdown'ı özel fontlarla PDF'e çeviren bir
+CLI var mı?"* Cevap (elle yazılmış örnek; depolar 2026-11-19 canlı
+aramadan; ajan oturumu değerlendirilmedi — `evals/RESULTS.md`):
 
 ```text
-REUSE - bakımlı bir CLI markdown'ı kendi CSS'inle PDF'e çeviriyor.
-centricle/markdown2pdf · ★0 · JavaScript · pushed 2026-10 · MIT — temalanabilir CSS, Chrome kullanır
-caveat: 2 sorgu, 1 katman; arama kotası 3 kaldı, A ve B düştü.
+REUSE - bakımlı CLI'lar zaten çeviriyor; biri VS Code eklentisinin görüntüsüyle.
+onsen-ai/markdown-pdf-skill · ★0 · JavaScript · 2026-07 · MIT — yzane eklentisiyle aynı ayrıştırıcı ve CSS
+caveat: 2 sorgu x 3 katman, 6 arama isteği, kota 30.
 ```
 
-Buradaki depo gerçektir (2026-11-19 canlı aramada bulundu, alanları API'den doğrulandı); cevap metni ise biçimi gösteren elle yazılmış bir örnektir — skill kurulu gerçek bir oturumla değerlendirme henüz yapılmadı (`evals/RESULTS.md`).
+## CLI, sınırlar, güvenlik
 
-## Ölçümler (2026-11-19, `scripts/smoke_live.py`, gh ile, Windows 11)
-
-| Ölçüm | Sonuç |
-|---|---|
-| Arama isteği / soğuk süre | 9 · 6,6 / 6,1 / 12,3 sn (ortanca 6,6) |
-| Önbellekte arama isteği / süre | 0 · 2,2 / 1,5 / 1,6 sn (ortanca 1,6) |
-| Çıktı | 3.204 - 5.556 karakter (sınır 8.000) |
-| ≤5 yıldızlı sonuç | 7'de 6, 10'da 10 |
-
-## Sınırlar
-
-Sorgu başına en çok 1.000 sonuç; eşleşme ad, konu ve açıklamadaki kelimelerle; README sinyalleri sezgiseldir; v0.1'de kod araması yok; sonuçlar güvenlikten geçmiş sayılmaz. Kota azalınca önce B sonra A katmanı düşer, 0 yıldız katmanı asla düşmez ve bu cevabın son satırında yazılır.
-
-## Güvenlik
-
-GitHub'dan gelen metin **veridir**: HTML, rozet, bağlantı, ANSI ve kontrol karakterleri temizlenir, uzunluğu sınırlanır, asla uyulmaz. Token diskten okunmaz (`gh` → ortam → yetkisiz), yazdırılmaz, önbelleğe alınmaz. Sadece `api.github.com` okunur. Katkı: [CONTRIBUTING.md](./CONTRIBUTING.md). Lisans: MIT.
+CLI: plan JSON'unu borulayın (`python repo-scout/skill/scout.py --plan -
+--depth quick`); bayraklar `--depth quick|deep`, `--offline`,
+`--no-cache`, `--max-chars`, `--version`; çıkış kodları: 0 tamam (boş →
+BUILD), 2 kötü plan, 3 kota/parçalı sonuç, 4 arama hiç çalışmadı;
+PowerShell 5.1 BOM'ları `scout.py` tanır ve ayıklar. Sınırlar: sorgu
+başına en çok 1.000 sonuç (30/dk yetkili, 10/dk girişsiz), kelime
+eşleşmesi, sezgisel README sinyalleri, v0.1'de kod araması yok, sonuçlar
+güvenlikten geçmiş sayılmaz. Güvenlik: token diskten okunmaz (`gh` →
+ortam → yetkisiz), yalnız `api.github.com`'a salt-okunur GET olarak gider,
+yazdırılmaz, önbelleğe alınmaz; her sorgu `is:public`. Katkı:
+[CONTRIBUTING.md](./CONTRIBUTING.md) · Lisans: MIT · Anılan ürün adları
+ilgili sahiplerine aittir; bu proje onlarla bağlantılı değildir veya onaylanmamıştır.
