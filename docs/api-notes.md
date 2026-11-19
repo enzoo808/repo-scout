@@ -52,6 +52,7 @@ exactly. We therefore treat `remaining` as a *budget hint*, not a guarantee.
 |---|---|
 | stars | `stars:>=50`, `stars:10..20`, `stars:0` |
 | pushed | `pushed:>YYYY-MM-DD` (also `>=`) |
+| visibility | `is:public`, `is:private` (private matches only what the caller can access) |
 | fork | `fork:false`, `fork:true`, `fork:only` |
 | archived | `archived:false` |
 | in | `in:name`, `in:description`, `in:topics`, `in:readme` (combinable: `in:name,description`) |
@@ -61,7 +62,9 @@ exactly. We therefore treat `remaining` as a *budget hint*, not a guarantee.
 | license | `license:KEYWORD` |
 
 Free-text keywords are combined with qualifiers in one `q` string, e.g.
-`markdown pdf font stars:>=50 fork:false archived:false pushed:>2024-11-19`.
+`markdown pdf font is:public stars:>=50 fork:false archived:false pushed:>2024-11-19`.
+Every scout.py query sends `is:public`, so private repositories are never
+fetched, scored or cached, even when the caller is authenticated.
 
 ## Surprises that changed the design
 

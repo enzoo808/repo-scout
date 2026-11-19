@@ -88,8 +88,8 @@ Exit codes: `0` ok, `2` bad input, `3` rate-limited with partial results,
  ---- ------------------------------------ -------------------------- -----------
  need  -->  write plan JSON (intent,         -->  1 page per query      -->  search
             3-6 queries, must/avoid)              x 3 star tiers             repos
-                                                  A >=50 B 1-49 C 0         fork:false
-                                                  push window, filters      archived:false
+                                                  A >=50 B 1-49 C 0         is:public
+                                                  push window, filters      fork:false archived:false
                                             <--  normalise 9 fields    <--
                                                   score (deterministic)
                                                   >=3 low-star slots
@@ -174,8 +174,9 @@ most twice with jitter while honouring `Retry-After`, partial results are
 returned with exit code 3 and a warning the answer must repeat.
 
 **Does caching write anything secret?**
-No. Only public API response bodies (24 h for search, 7 d for README) in your OS
-user cache directory, capped at 20 MB. `--no-cache` turns it off.
+No. Searches are restricted to public repositories (`is:public`), and only
+public API response bodies (24 h for search, 7 d for README) are cached, in
+your OS user cache directory, capped at 20 MB. `--no-cache` turns it off.
 
 ## Roadmap
 

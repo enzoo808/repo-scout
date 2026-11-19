@@ -135,6 +135,19 @@
         "fork": false
       },
       {
+        "full_name": "synthetic/private-md",
+        "description": "private repo that must never be returned",
+        "stargazers_count": 44,
+        "language": "Python",
+        "topics": ["markdown"],
+        "pushed_at": "2026-08-08T10:00:00Z",
+        "license": {"spdx_id": "MIT", "key": "mit"},
+        "size": 130,
+        "archived": false,
+        "fork": false,
+        "private": true
+      },
+      {
         "full_name": "synthetic/md-font-pack",
         "description": "font pack for markdown pdf export",
         "stargazers_count": 1,

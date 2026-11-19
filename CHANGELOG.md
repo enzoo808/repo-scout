@@ -6,6 +6,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Repository searches are restricted to public repositories (`is:public` in
+  every query); a `private` item that somehow reaches the pipeline is dropped,
+  so private repositories are never fetched, cached or answered with.
+
 ## [0.1.0] - 2026-11-19
 
 First release. Python standard library only, one file to install.

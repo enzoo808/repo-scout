@@ -49,6 +49,12 @@ class QueryBuilderTest(unittest.TestCase):
         self.assertIn("pushed:>2024-11-", a)   # 24 months
         self.assertIn("pushed:>2025-11-", c)   # 12 months
 
+    def test_public_only_qualifier(self):
+        # authenticated search would otherwise surface private repositories
+        for tier in ("A", "B", "C"):
+            q = scout.build_query({"keywords": "md pdf"}, tier, NOW)
+            self.assertIn("is:public", q)
+
     def test_injection_in_qualifier_is_dropped(self):
         q = scout.build_query({"keywords": "md", "language": "python; rm -rf /", "topic": "a b c"}, "C", NOW)
         self.assertNotIn("language:", q)
@@ -115,6 +121,23 @@ class FiltersTest(unittest.TestCase):
         rep = fixture_repos()[0]
         self.assertLessEqual(len(rep["description"]), scout.DEFAULTS["desc_max"])
         self.assertLessEqual(len(rep["topics"]), scout.DEFAULTS["topics_max"])
+
+    def test_private_repo_is_never_returned(self):
+        # even if a private item somehow reaches the pipeline, it is dropped
+        raw = dict(offline_items()[0], full_name="synthetic/private-md", private=True)
+        self.assertIsNone(scout.normalise_repo(raw))
+
+    def test_offline_run_output_has_no_private_repo(self):
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_private.json")
+        with open(plan_path, "w", encoding="utf-8") as fh:
+            json.dump({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf font"}]}, fh)
+        proc = subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--plan", plan_path, "--offline", "--no-cache"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
+        names = [c["r"] for c in json.loads(proc.stdout)["cands"]]
+        self.assertNotIn("synthetic/private-md", names)
 
     def test_noassertion_license_falls_back_to_key(self):
         rep = scout.normalise_repo({"full_name": "a/b", "license": {"spdx_id": "NOASSERTION", "key": "other"}})

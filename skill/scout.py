@@ -172,6 +172,7 @@ def build_query(pq, tier, now, d=DEFAULTS):
         parts.append("topic:" + topic)
     months = d["pushed_months_c"] if tier == "C" else d["pushed_months_ab"]
     parts.append("pushed:>" + month_floor(now, months).strftime("%Y-%m-%d"))
+    parts.append("is:public")
     parts.append("fork:false")
     parts.append("archived:false")
     if tier == "A":
@@ -220,6 +221,10 @@ def parse_date(value):
 def normalise_repo(raw):
     """Whitelist 9 fields. Everything else GitHub sends is dropped."""
     if not isinstance(raw, dict):
+        return None
+    if raw.get("private"):
+        # is:public in the query should keep these away; this guard also covers
+        # cached or drifted responses, so private data never reaches the output.
         return None
     full = sanitize(raw.get("full_name") or "", 120)
     if "/" not in full or not repo_url(full):

@@ -28,9 +28,10 @@ Answer one question: **does somebody already solve this?** Search GitHub, includ
    python "<skill dir>/scout.py" --plan -   # or --plan plan.json, or --depth deep
    ```
 
-   The script does all the mechanical work: star tiers, rate limits, filtering,
-   scoring, README gist. It prints **one compact JSON**. Never read raw GitHub
-   JSON yourself; the script's output is the only input you need.
+   The script does all the mechanical work: public-only search (`is:public`),
+   star tiers, rate limits, filtering, scoring, README gist. It prints **one
+   compact JSON**. Never read raw GitHub JSON yourself; the script's output is
+   the only input you need.
 
 3. **Answer**, in the language of the user's request, **at most 12 lines**:
 
