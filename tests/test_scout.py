@@ -442,6 +442,14 @@ class RedactionTest(unittest.TestCase):
         finally:
             del os.environ["GH_TOKEN"]
 
+    def test_fine_grained_pat_is_masked(self):
+        # assembled at runtime so this source file never carries a realistic
+        # token literal (GitHub push protection scans source text)
+        pat = "github_pat_" + "A" * 22 + "_" + "B" * 59
+        self.assertEqual(scout.redact("boom %s boom" % pat), "boom *** boom")
+        # a near-miss prose string must not be clobbered by the new pattern
+        self.assertEqual(scout.redact("github patch notes"), "github patch notes")
+
 
 # ------------------------------------------------------------------ exit codes
 

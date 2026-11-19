@@ -525,6 +525,7 @@ def redact(text):
             text = text.replace(val, "***")
     text = re.sub(r"(?i)(authorization[\"'\s:=]+)[^\r\n,;'\"]+", r"\1***", text)
     text = re.sub(r"(?i)\b(gh[pousr]_[A-Za-z0-9]{8,})", "***", text)
+    text = re.sub(r"github_pat_[A-Za-z0-9_]+", "***", text)
     return text
 
 
