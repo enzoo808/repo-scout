@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question about using the skill
+    url: https://github.com/repo-scout/repo-scout/discussions
+    about: Ask how to install it, tune queries or read the output.
+  - name: Security problem
+    url: https://github.com/repo-scout/repo-scout/security/advisories/new
+    about: Please report vulnerabilities privately, never as a public issue.

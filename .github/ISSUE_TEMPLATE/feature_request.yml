@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest a change that keeps repo-scout small, fast and cheap
+title: "[idea] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: One or two sentences. What did you want and not get?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: dropdown
+    id: cost
+    attributes:
+      label: What does it cost?
+      options:
+        - No extra API requests, no extra output tokens
+        - More API requests
+        - More tokens in the output JSON
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Especially anything that keeps `scout.py` smaller.

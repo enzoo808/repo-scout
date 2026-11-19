@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-19
+
+First release. Python standard library only, one file to install.
+
+### Added
+
+- `skill/SKILL.md` + `skill/scout.py`: a Claude Code skill that answers
+  "does a repository for this already exist?" in 12 lines or fewer.
+- Three star tiers per query (A `stars:>=50`, B `stars:1..49`, C `stars:0`),
+  so unstarred repositories always get searched.
+- Deterministic scoring (name x3, topics x2, description x1.5, recency decay,
+  licence bonus, small `log(stars)` bonus) with >= 3 slots reserved for
+  repositories with 5 stars or fewer.
+- Rate-limit budgeting from `x-ratelimit-*` headers, jittered retries honouring
+  `Retry-After`, partial results with explicit exit codes.
+- 24 h search / 7 d README cache in the OS user cache dir, 20 MB cap,
+  `--no-cache`.
+- Hard filters (archived, fork, empty repo, 0-star with no description),
+  README gist with HTML, badge, link and control-character stripping.
+- Offline test suite (unittest), `tools/check_skill.py`,
+  `tools/check_answer.py` with 6 answer cases (English and Turkish).

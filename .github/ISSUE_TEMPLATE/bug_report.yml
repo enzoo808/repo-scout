@@ -1,0 +1,57 @@
+name: Bug report
+description: Something in repo-scout is wrong or crashes
+title: "[bug] "
+labels: [bug]
+body:
+  - type: markdown
+    value: |
+      Please do not paste tokens, private repositories or anything you are not
+      comfortable publishing. This project never needs them.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `python skill/scout.py --version`
+      placeholder: repo-scout 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Linux, macOS, Windows]
+    validations:
+      required: true
+  - type: dropdown
+    id: auth
+    attributes:
+      label: How did it authenticate?
+      options:
+        - gh CLI (logged in)
+        - GH_TOKEN / GITHUB_TOKEN in the environment
+        - unauthenticated
+        - offline (--offline)
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan JSON you used
+      description: The JSON you passed with --plan, with anything private removed.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the exit code and any warning lines from `meta.w`.
+    validations:
+      required: true
