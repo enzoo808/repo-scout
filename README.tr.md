@@ -1,60 +1,60 @@
-# repo-scout (Türkçe özet)
+# repo-scout
 
-**Yazmadan önce sor: bunu biri zaten yaptı mı?** CLI, GitHub'da arar —
-sıradan sıralamanın kolay göstermediği **0 yıldızlı depolar dahil** — ve
-tek bir kompakt JSON döndürür; skill'i kullanan ajan bu JSON'dan ≤12
-satırlık cevabı yazar: REUSE / ADAPT / BUILD. Ayrıntılı vitrin:
-[README.md](./README.md)
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="repo-scout banner: mevcut GitHub depolarını, 0 yıldızlılar dahil, bulur" width="1280">
+</p>
 
-[![CI](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml) [![MIT lisansı](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](./CONTRIBUTING.md) [![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-7c3aed.svg)](./skill/SKILL.md)
+**Yazmadan önce sor: bunu biri zaten yaptı mı?** Claude Code skill'i (açık [Agent Skills](https://agentskills.io) standardı) ve düz CLI; yazmaya başlamadan GitHub'da arar.
 
-## Neden ve nasıl
+[![CI](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml/badge.svg)](https://github.com/enzoo808/repo-scout/actions/workflows/ci.yml) [![MIT lisansı](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](.github/workflows/ci.yml) [![Claude Code skill](https://img.shields.io/badge/Claude_Code-skill-7c3aed.svg)](skill/SKILL.md)
 
-- Her sorgu üç yıldız katmanı (`>=50`, `1..49`, `0`) çalıştırır; 0 yıldız
-  süpürmesi asla düşmez, ≥3 yer 5 ve altı yıldızlı depolara ayrılır.
-- Tek çağrı, 8.000 karakterle sınırlı tek JSON; modele ham GitHub verisi
-  ulaşmaz; hiçbir şey klonlanmaz, kurulmaz veya çalıştırılmaz; GitHub'dan
-  gelen metin güvenilir olmayan veri olarak temizlenir.
-- "Skill" = Claude Code'ın `~/.claude/skills/` altından yüklediği talimat
-  klasörü; repo-scout tek klasördür ve açık
-  [Agent Skills](https://agentskills.io) standardını izler. Düz CLI olarak
-  da her shell'li ajandan çalıştırılabilir — araç kılavuzları:
-  [docs/agents/](./docs/agents/README.md) · [Türkçe indeks](./docs/agents/README.tr.md).
+[Kurulum](#kurulum) · [Örnek](#örnek) · [Diğer ajanlar](docs/agents/README.md) · [English](README.md)
 
-## Kurulum (tek klasör) ve ilk arama
+- **Her sorgu üç yıldız katmanını çalıştırır** (`>=50`, `1..49`, `0`); 0 yıldızlı depolar hep taranır, ≥3 yer ≤5 yıldızlı depolara ayrılır.
+- **Tek kompakt JSON** (8.000 karakter sınırı); skill ajanın ≤12 satırda **REUSE / ADAPT / BUILD** cevabı yazmasını sağlar, gerçek depo bağlantılarıyla.
+- **Salt okunur:** hiçbir şey klonlanmaz, kurulmaz veya çalıştırılmaz; yalnız herkese açık depolar, yalnız `GET`.
+
+## Örnek
+<p align="center">
+  <img src="docs/assets/terminal.svg" alt="repo-scout terminal çıktısı: gerçek depolarla tek kompakt JSON" width="800">
+</p>
+<p align="center"><sub>gerçek çıktı, canlı koşu 2026-11-19, kısaltıldı</sub></p>
+
+## Kurulum
+**Ön koşul:** Python 3.9+ (yalnız standart kütüphane) ve isteğe bağlı olarak oturum açmış `gh` CLI veya `GH_TOKEN`/`GITHUB_TOKEN` - arama kotasını 10'dan 30 istek/dakikaya çıkarır; ikisi olmadan da çalışır.
+
+**1. Depoyu klonla**
 
 ```bash
 git clone https://github.com/enzoo808/repo-scout.git
-mkdir -p ~/.claude/skills && cp -r repo-scout/skill ~/.claude/skills/repo-scout
 ```
 
+**2. Skill klasörünü kopyala** - komut tekrar çalıştırılırsa dosyaları yerinde yeniler, `repo-scout/repo-scout` oluşturmaz.
+
+PowerShell (Windows):
 ```powershell
-git clone https://github.com/enzoo808/repo-scout.git
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills" | Out-Null
-Copy-Item -Recurse -Force .\repo-scout\skill "$env:USERPROFILE\.claude\skills\repo-scout"
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\skills\repo-scout" | Out-Null
+Copy-Item -Recurse -Force .\repo-scout\skill\* "$env:USERPROFILE\.claude\skills\repo-scout"
 ```
 
-Claude Code oturumunda sor: *"markdown'ı özel fontlarla PDF'e çeviren bir
-CLI var mı?"* Cevap (elle yazılmış örnek; depolar 2026-11-19 canlı
-aramadan; ajan oturumu değerlendirilmedi — `evals/RESULTS.md`):
+macOS / Linux (bash veya zsh):
 
-```text
-REUSE - bakımlı CLI'lar zaten çeviriyor; biri VS Code eklentisinin görüntüsüyle.
-onsen-ai/markdown-pdf-skill · ★0 · JavaScript · 2026-07 · MIT — yzane eklentisiyle aynı ayrıştırıcı ve CSS
-caveat: 2 sorgu x 3 katman, 6 arama isteği, kota 30.
+```bash
+mkdir -p ~/.claude/skills/repo-scout
+cp -r repo-scout/skill/. ~/.claude/skills/repo-scout/
 ```
 
-## CLI, sınırlar, güvenlik
+**3. Claude Code'da sor** - herhangi bir projede yeni oturum aç:
 
-CLI: plan JSON'unu borulayın (`python repo-scout/skill/scout.py --plan -
---depth quick`); bayraklar `--depth quick|deep`, `--offline`,
-`--no-cache`, `--max-chars`, `--version`; çıkış kodları: 0 tamam (boş →
-BUILD), 2 kötü plan, 3 kota/parçalı sonuç, 4 arama hiç çalışmadı; PS 5.1
-BOM'larını `scout.py` tanır ve ayıklar. Sınırlar: sorgu başına en çok
-1.000 sonuç (30/dk yetkili, 10/dk girişsiz), kelime eşleşmesi, sezgisel
-README sinyalleri, v0.1'de kod araması yok, sonuçlar güvenlikten geçmiş
-sayılmaz. Güvenlik: token diskten okunmaz (`gh` → ortam → yetkisiz),
-yalnız `api.github.com`'a salt-okunur GET; yazdırılmaz, önbelleğe
-alınmaz; her sorgu `is:public`. Katkı:
-[CONTRIBUTING.md](./CONTRIBUTING.md) · Lisans: MIT · Anılan ürün adları
-ilgili sahiplerine aittir; bu proje onlarla bağlantılı değildir veya onaylanmamıştır.
+> markdown'ı özel fontlarla PDF'e çeviren bir CLI var mı?
+
+Çalıştığını şöyle anlarsın: Claude Code `python .../scout.py --plan ...` komutunu koşar ve `REUSE`, `ADAPT` veya `BUILD` ile gerçek depo satırları döndürür. `/repo-scout` ile de çağırabilirsin.
+
+Başka ajan (Codex, OpenCode, Cursor, Copilot, ...) veya yalnız CLI mı? → [docs/agents/](docs/agents/README.md)
+
+**Daha fazla:** [Nasıl çalışır](docs/how-it-works.md) · [`gh search repos` ile karşılaştırma](docs/comparison.md) · [Sınırlar ve güvenlik](docs/limits-and-privacy.md) · [SSS](docs/faq.md)
+
+## Lisans
+MIT - bkz. [LICENSE](LICENSE). Anılan ürün adları ilgili sahiplerine aittir; bu proje onlarla bağlantılı değildir veya onlar tarafından onaylanmamıştır.
+
+repo-scout bir hafta sonu tekrar iş yapmanı engellediyse, bir yıldız başkalarının da bulmasına yardım eder.
