@@ -2,6 +2,7 @@
 """Offline, deterministic unit tests for skill/scout.py. No network, no model."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -387,6 +388,28 @@ class OfflineCacheTest(unittest.TestCase):
             self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
             written = [os.path.join(d, f) for d, _, fs in os.walk(tmp) for f in fs]
             self.assertEqual(written, [])
+
+
+class OfflineMissingFixturesTest(unittest.TestCase):
+    def test_missing_fixtures_is_a_clean_usage_error(self):
+        # a skill folder without tests/ (e.g. the distributed package) must
+        # get one clear line on stderr, never a traceback
+        plan = json.dumps({"intent": "md to pdf", "queries": [{"keywords": "markdown pdf"}]}).encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            skill = os.path.join(tmp, "skill")
+            os.makedirs(skill)
+            shutil.copy(os.path.join(ROOT, "skill", "scout.py"), skill)
+            proc = subprocess.run(
+                [sys.executable, os.path.join(skill, "scout.py"),
+                 "--plan", "-", "--offline", "--no-cache"],
+                input=plan, capture_output=True,
+            )
+            self.assertEqual(proc.returncode, scout.EXIT_BAD_INPUT, proc.stderr.decode("utf-8", "replace"))
+            self.assertEqual(proc.stdout, b"")
+            err = proc.stderr.decode("utf-8", "replace")
+            self.assertNotIn("Traceback", err)
+            self.assertIn("--offline", err)
+            self.assertEqual(len(err.strip().splitlines()), 1)
 
 
 # ------------------------------------------------------------------ redaction

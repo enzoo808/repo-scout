@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- `--offline` without the fixtures file now prints one clear line to stderr
+  (the flag is for development and tests only) and exits 2 instead of
+  crashing with a traceback. Online runs and `--offline` with fixtures are
+  unchanged.
+
 ### Changed
 
 - READMEs are a short showcase; the long-form material moved to

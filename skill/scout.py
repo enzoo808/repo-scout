@@ -805,7 +805,14 @@ def main(argv=None):
     budget_zero = False
 
     if args.offline:
-        transport = OfflineTransport(os.path.join(root, "tests", "fixtures", "offline.json"))
+        fixture = os.path.join(root, "tests", "fixtures", "offline.json")
+        if not os.path.isfile(fixture):
+            # exit 2 = caller/usage error, like argparse's own: --offline is a
+            # development/test-only flag, so missing fixtures is not a search
+            # outcome (0/3/4 would report a search that never ran)
+            sys.stderr.write("--offline: tests/fixtures/offline.json not found; the flag is for development and tests only\n")
+            return EXIT_BAD_INPUT
+        transport = OfflineTransport(fixture)
         remaining = 999
     else:
         transport = Transport()
