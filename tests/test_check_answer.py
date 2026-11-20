@@ -48,6 +48,25 @@ class AnswerCheckTest(unittest.TestCase):
         text = GOOD.replace("REUSE -", "REUSE - it converts markdown/PDF,")
         self.assertEqual(check_answer.check(text, self.case(), ALLOWED), [])
 
+    def test_markdown_table_is_rejected(self):
+        # a real run answered with a table plus commentary instead of the
+        # verdict/repositories/caveat shape; the checker must flag it
+        bad = (
+            "REUSE - here is a comparison table.\n"
+            "| repo | stars | why |\n"
+            "|---|---|---|\n"
+            "caveat: 2 queries, 12 requests, budget ok."
+        )
+        problems = check_answer.check(bad, self.case(), ALLOWED)
+        self.assertTrue(any("markdown tables" in p for p in problems),
+                        "table answer was accepted: %r" % problems)
+
+    def test_pipe_inside_a_line_is_not_a_table(self):
+        # only a line that IS a table row (starts with |) is rejected;
+        # a stray pipe in prose must not fire the rule
+        text = GOOD.replace("it converts", "a|b flags")
+        self.assertEqual(check_answer.check(text, self.case(), ALLOWED), [])
+
 
 class AnswerFileBomTest(unittest.TestCase):
     """--answer file reading must survive Windows PowerShell 5.1 output:

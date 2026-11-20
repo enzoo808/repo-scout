@@ -3,6 +3,7 @@
 
 Contract (see skill/SKILL.md and docs/how-it-works.md):
   * at most 12 non-empty lines
+  * no markdown tables - the shape is verdict line + repository lines + caveat
   * line 1 = REUSE / ADAPT / BUILD + reason
   * every owner/name mentioned exists in the result JSON the script printed
   * the "why it fits" tail after the dash is <= 14 words
@@ -41,6 +42,8 @@ def check(answer, case, allowed_names):
         problems.append("%d lines (limit %d)" % (len(lines), MAX_LINES))
     if not lines[0].upper().startswith(VERDICTS):
         problems.append("line 1 must start with REUSE, ADAPT or BUILD")
+    if any(l.startswith("|") for l in lines):
+        problems.append("markdown tables are not part of the answer shape")
 
     mentioned = set()
     for i, line in enumerate(lines):
@@ -116,7 +119,7 @@ def main(argv=None):
                 print("  - %s" % p)
         else:
             print("case %d: good_answer OK" % case["id"])
-        for label in ("bad_invented", "bad_too_long"):
+        for label in ("bad_invented", "bad_too_long", "bad_table"):
             bad = case.get(label)
             if not bad:
                 continue

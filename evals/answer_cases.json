@@ -8,7 +8,8 @@
       "result": "evals/results/case1.json",
       "good_answer": "REUSE - a maintained Python CLI already converts markdown to PDF with your own fonts.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 renders markdown to PDF, custom font files supported\nsynthetic/md2pdf-rs \u00b7 \u260523 \u00b7 Rust \u00b7 pushed 2026-03 \u00b7 MIT \u2014 fast renderer with font fallback, different language\nsynthetic/md-font-pack \u00b7 \u26051 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 0BSD \u2014 font packs made for markdown PDF export\nsynthetic/md-pdf-lab \u00b7 \u26050 \u00b7 Python \u00b7 pushed 2026-06 \u00b7 Apache-2.0 \u2014 small experiment with pluggable font loader\ncaveat: 1 query x 3 star tiers (12 months for 0-star), offline fixtures.",
       "bad_invented": "REUSE - use this instead.\nnot-in-results/md2pdf-awesome \u00b7 \u2605900 \u00b7 Python \u00b7 pushed 2026-01 \u00b7 MIT \u2014 invented repository that the script never returned\ncaveat: 1 query x 3 star tiers.",
-      "bad_too_long": "REUSE - several exist.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 this project converts markdown to pdf with custom fonts and also does themes\n1 one\n2 two\n3 three\n4 four\n5 five\n6 six\n7 seven\n8 eight\n9 nine\n10 ten\n11 eleven\ncaveat: too many lines."
+      "bad_too_long": "REUSE - several exist.\nsynthetic/md2pdf-fonts \u00b7 \u2605120 \u00b7 Python \u00b7 pushed 2026-09 \u00b7 MIT \u2014 this project converts markdown to pdf with custom fonts and also does themes\n1 one\n2 two\n3 three\n4 four\n5 five\n6 six\n7 seven\n8 eight\n9 nine\n10 ten\n11 eleven\ncaveat: too many lines.",
+      "bad_table": "REUSE - here is a comparison table.\n| repo | stars | why |\n|---|---|---|\n| synthetic/md2pdf-fonts | 120 | markdown to PDF |\n| synthetic/md-pdf-lab | 0 | small lab tool |\ncaveat: 1 query x 3 star tiers."
     },
     {
       "id": 2,
