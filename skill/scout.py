@@ -25,7 +25,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 
 DEFAULTS = {
     # tiers

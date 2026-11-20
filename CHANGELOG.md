@@ -4,6 +4,44 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-11-20
+
+A maintenance release driven by one real two-problem run: narrow plans
+returned nothing, a same-turn retry burned the per-minute budget, and the
+final reply drifted from the answer contract.
+
+### Added
+
+- One broadened fallback in `scout.py`: when every planned query returns
+  zero candidates and at least one request of budget remains, the run
+  retries once with the first 3 words of the longest keyword list (no
+  `language`/`topic`) on as many star tiers as the budget allows (B, then
+  A dropped, never C). Results are marked `meta.fb` so the answer can
+  caveat them; a skipped retry reports the reason (exit `3`). Worst case
+  is now 28 requests quick / 34 deep (probe + searches + 3 broadened
+  retry + 12 README).
+- `tools/check_answer.py` rejects markdown tables: the answer shape is
+  the verdict line, repository lines and the caveat. New negative case
+  in `evals/answer_cases.json`, two unit tests, and the `evals/RESULTS.md`
+  self-test refreshed.
+
+### Changed
+
+- `skill/SKILL.md` contract wording: plans ask for 2-3 broad words per
+  query (at least two queries broad); exactly one script call per answer,
+  never a same-turn retry - on exit 3 or a budget warning, say the budget
+  refills each minute and `gh auth login` / `GH_TOKEN`/`GITHUB_TOKEN`
+  raises it from 10 to 30 requests/minute; and the reply is only the
+  verdict line, up to 8 repository lines and the caveat line - no tables,
+  no extra commentary.
+- `--offline` freezes its clock at the fixture vintage so fixture keys
+  stay deterministic, and the fixture transport serves an explicit empty
+  entry instead of falling back to the default pool, so zero-result
+  searches are representable in the offline tests.
+- Docs describe the fallback (`how-it-works`, `limits-and-privacy`,
+  `faq`, `comparison`), and the AGENTS.md snippet asks for 2-3 broad
+  words like SKILL.md. Recorded runs and dated measurements unchanged.
+
 ## [0.1.1] - 2026-11-20
 
 Small fixes and documentation; no behaviour change in normal (online) use.

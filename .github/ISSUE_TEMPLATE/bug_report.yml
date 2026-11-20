@@ -12,7 +12,7 @@ body:
     attributes:
       label: Version
       description: Output of `python skill/scout.py --version`
-      placeholder: repo-scout 0.1.1
+      placeholder: repo-scout 0.1.2
     validations:
       required: true
   - type: dropdown
