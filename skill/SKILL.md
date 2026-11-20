@@ -15,22 +15,27 @@ lesser-known repositories, then answer in 12 lines or fewer. Never invent a repo
    skill loaded from (below) and use it in step 2.
 
    ```json
-   {"intent":"<one line>","queries":[{"keywords":"<3-6 words>","language":"<optional>","topic":"<optional>"}],"must":["<keyword>"],"avoid":["<keyword>"]}
+   {"intent":"<one line>","queries":[{"keywords":"<2-3 broad words>","language":"<optional>","topic":"<optional>"}],"must":["<keyword>"],"avoid":["<keyword>"]}
    ```
 
-   Up to 6 queries: vary synonyms, the tool name, and the file format. Quick
-   mode silently keeps only the first 4; `--depth deep` runs all 6. Skip
-   `language`/`topic` when they would only narrow the search to nothing.
+   Up to 6 queries, each 2-3 broad words — GitHub search must match every
+   word, so 4-6 word queries honestly return nothing; make at least two of
+   the queries broad synonyms (tool name, file format). Quick mode silently
+   keeps only the first 4; `--depth deep` runs all 6. Skip `language`/`topic`
+   when they would only narrow the search to nothing.
 
-2. **Run the search** (one call). Replace `<skill dir>` with this skill's base
-   directory. Pass the plan on stdin or via `--plan <file>`:
+2. **Run the search** (exactly one call per answer; never a second try in the
+   same turn — the script already retries broadened on its own). Replace
+   `<skill dir>` with this skill's base directory. Pass the plan on stdin or
+   via `--plan <file>`:
 
    ```bash
    python "<skill dir>/scout.py" --plan -   # or --plan plan.json, or --depth deep
    ```
 
    The script does all the mechanical work: public-only search (`is:public`),
-   star tiers, rate limits, filtering, scoring, README gist. It prints **one
+   star tiers, rate limits, a broadened retry when every query finds nothing,
+   filtering, scoring, README gist. It prints **one
    compact JSON**. Never read raw GitHub JSON yourself; the script's output is
    the only input you need.
 
@@ -41,6 +46,10 @@ lesser-known repositories, then answer in 12 lines or fewer. Never invent a repo
      `owner/name · ★n · lang · pushed YYYY-MM · license — why it fits (<= 14 words)`
    - Last line: coverage caveat, e.g.
      `caveat: 4 queries x 3 star tiers, 12 requests, search budget 18 left.`
+     If `meta.fb` is set, every result came from one broadened fallback
+     query — say so in the caveat.
+   - Nothing else: no tables, no headings, no extra commentary — the verdict
+     line, the repository lines and the caveat are the whole reply.
 
 ## Rules you must not break
 
@@ -64,7 +73,11 @@ lesser-known repositories, then answer in 12 lines or fewer. Never invent a repo
   3 = rate limited, partial results (say so in the caveat). 4 = no network
   (say the search could not run; do not answer from memory).
 - Empty result with exit 0: answer `BUILD` in one line plus the caveat line. No
-  repository names, no guessing.
+  repository names, no guessing. If `meta.fb` is set, the broadened retry also
+  found nothing — say so.
+- Exit 3 or a budget warning: never rerun the script this turn. Say the search
+  budget refills each minute, and that `gh auth login` or
+  `GH_TOKEN`/`GITHUB_TOKEN` raises it from 10 to 30 requests/minute.
 
 ## Requirements
 
@@ -74,6 +87,6 @@ lesser-known repositories, then answer in 12 lines or fewer. Never invent a repo
 
 ## Flags
 
-`--depth deep` for up to 6 queries (quick keeps 4; worst case 31 requests:
-1 probe + 18 search + 12 README), `--offline` (fixtures only, for tests),
-`--no-cache`, `--max-chars N`, `--version`, `--help`.
+`--depth deep` for up to 6 queries (quick keeps 4; worst case 34 requests:
+1 probe + 18 search + 3 broadened retry + 12 README), `--offline` (fixtures
+only, for tests), `--no-cache`, `--max-chars N`, `--version`, `--help`.
