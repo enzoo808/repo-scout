@@ -510,7 +510,11 @@ class OfflineTransport(object):
             body = self.data.get("readme", {}).get(name)
             return Result(404, {}, "", error="no fixture readme") if body is None else Result(200, {}, body)
         q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("q", [""])[0]
-        items = self.data.get("search", {}).get(q) or self.data.get("search", {}).get("_default", [])
+        # a key present with [] must serve an empty page (the fallback tests
+        # need zero-result searches); only an absent key falls to _default
+        items = self.data.get("search", {}).get(q)
+        if items is None:
+            items = self.data.get("search", {}).get("_default", [])
         return Result(200, {}, json.dumps({"items": items, "total_count": len(items)}))
 
 
@@ -564,6 +568,36 @@ def fit_budget(query_count, tiers, remaining, d=DEFAULTS):
         count -= 1
         warnings.append("search budget %d: dropped one query" % remaining)
     return count, kept, warnings
+
+
+def broadened_query(queries):
+    """First 3 words of the longest keyword list, minus language/topic.
+    GitHub search needs every word to match, so 4-6 word queries can
+    honestly find nothing; "" = nothing to broaden."""
+    pq = max(queries, key=lambda q: len(tokenize(q.get("keywords") or "")))
+    words = tokenize(pq.get("keywords") or "")
+    if len(words) <= 3 and not (pq.get("language") or pq.get("topic")):
+        return ""
+    return " ".join(words[:3])[:60]
+
+
+def maybe_fallback(queries, tiers, search_ok, repos, remaining):
+    """One broadened retry when every planned search returned nothing.
+    Returns (query, fallback_tiers, warnings); query "" = no retry."""
+    if not search_ok or repos:
+        return "", [], []
+    fb = broadened_query(queries)
+    if not fb:
+        return "", [], []
+    # shortcut: estimates one request per planned search; retried 403s can
+    # leave the real budget lower, so this guard is a hint, not a guarantee
+    spare = (remaining if remaining is not None else DEFAULTS["search_limit_unauth"]) - len(queries) * len(tiers)
+    if spare < 1:
+        return "", [], ["search budget %d left: broadened fallback skipped" % spare]
+    count, fb_tiers, warns = fit_budget(1, tiers, spare)
+    if count == 0:
+        return "", [], ["search budget %d left: broadened fallback skipped" % spare]
+    return fb, fb_tiers, warns
 
 
 def final_exit(selected, search_ok, budget_zero, warnings):
@@ -802,7 +836,10 @@ def main(argv=None):
     cache = Cache(enabled=not (args.no_cache or args.offline))
     warnings = []
     tiers = ["A", "B", "C"]
-    now = datetime.now(timezone.utc)
+    # frozen clock offline: fixture keys in tests/fixtures/offline.json embed
+    # the pushed:> window dates, so --offline must always build the same ones
+    now = (datetime(2026, 11, 19, tzinfo=timezone.utc) if args.offline
+           else datetime.now(timezone.utc))
     budget_zero = False
 
     if args.offline:
@@ -829,6 +866,17 @@ def main(argv=None):
     repos, collect_warnings, search_ok = collect(queries, tiers, transport, cache, now)
     warnings.extend(collect_warnings)
 
+    fb_query, fb_tiers, fb_warnings = maybe_fallback(queries, tiers, search_ok, repos, remaining)
+    warnings.extend(fb_warnings)
+    if fb_query:
+        # every planned query came back empty; results below are broadened,
+        # and meta.fb says so, so the answer can caveat them honestly
+        fb_repos, fb_collect_warnings, _ = collect(
+            [{"keywords": fb_query}], fb_tiers, transport, cache, now)
+        warnings.extend(fb_collect_warnings)
+        if fb_repos:
+            repos = fb_repos
+
     for rep in repos:
         blob = (rep["full_name"] + " " + rep["description"] + " " + " ".join(rep["topics"])).lower()
         if any(a and a in blob for a in avoid):
@@ -853,6 +901,8 @@ def main(argv=None):
         "tiers": "".join(tiers),
         "w": [redact(w) for w in warnings][:8],
     }
+    if fb_query:
+        meta["fb"] = fb_query
     _, text, _ = build_output(intent, [to_candidate(r) for r in selected], meta, args.max_chars)
     sys.stdout.write(redact(text) + "\n")
 

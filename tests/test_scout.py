@@ -605,6 +605,115 @@ class PlanInputTest(unittest.TestCase):
         self.assertEqual(proc.returncode, scout.EXIT_BAD_INPUT)
 
 
+# ------------------------------------------------------------------ fallback
+
+
+class BroadenedQueryTest(unittest.TestCase):
+    def test_first_three_words_of_longest_query(self):
+        fb = scout.broadened_query([{"keywords": "md pdf", "language": None, "topic": None},
+                                    {"keywords": "markdown pdf font cli converter"}])
+        self.assertEqual(fb, "markdown pdf font")
+
+    def test_language_and_topic_are_dropped(self):
+        fb = scout.broadened_query([{"keywords": "pdf cli", "language": "rust", "topic": "cli"}])
+        self.assertEqual(fb, "pdf cli")
+
+    def test_nothing_to_broaden_when_all_queries_already_bare(self):
+        queries = [{"keywords": "md pdf", "language": None, "topic": None},
+                   {"keywords": "pdf cli", "language": None, "topic": None}]
+        self.assertEqual(scout.broadened_query(queries), "")
+
+
+class MaybeFallbackTest(unittest.TestCase):
+    def _narrow(self):
+        return [{"keywords": "markdown pdf font cli converter", "language": None, "topic": None}]
+
+    def test_runs_when_budget_allows(self):
+        fb, fb_tiers, warns = scout.maybe_fallback(self._narrow(), ["A", "B", "C"], True, [], 30)
+        self.assertEqual((fb, fb_tiers, warns), ("markdown pdf font", ["A", "B", "C"], []))
+
+    def test_never_runs_when_a_candidate_exists(self):
+        self.assertEqual(
+            scout.maybe_fallback(self._narrow(), ["A", "B", "C"], True, [{"r": "a/b"}], 30),
+            ("", [], []))
+
+    def test_never_runs_when_no_search_succeeded(self):
+        self.assertEqual(
+            scout.maybe_fallback(self._narrow(), ["A", "B", "C"], False, [], 30),
+            ("", [], []))
+
+    def test_nothing_to_broaden_is_no_fallback(self):
+        bare = [{"keywords": "md pdf", "language": None, "topic": None}]
+        self.assertEqual(scout.maybe_fallback(bare, ["A", "B", "C"], True, [], 30), ("", [], []))
+
+    def test_skipped_with_reason_when_nothing_left(self):
+        queries = self._narrow() * 4          # 4 x 3 tiers = 12 spent, budget 12
+        fb, fb_tiers, warns = scout.maybe_fallback(queries, ["A", "B", "C"], True, [], 12)
+        self.assertEqual((fb, fb_tiers), ("", []))
+        self.assertTrue(any("broadened fallback skipped" in w for w in warns), warns)
+        self.assertTrue(any("search budget 0" in w for w in warns), warns)
+
+    def test_anonymous_budget_one_left_runs_on_c_only(self):
+        # anonymous budget 10, 3 queries x 3 tiers = 9 spent -> 1 left: the
+        # fallback still runs, on tier C alone, and says which tiers dropped
+        queries = self._narrow() * 3
+        fb, fb_tiers, warns = scout.maybe_fallback(queries, ["A", "B", "C"], True, [], 10)
+        self.assertEqual(fb, "markdown pdf font")
+        self.assertEqual(fb_tiers, ["C"])
+        self.assertTrue(any("dropped tier B" in w for w in warns), warns)
+        self.assertTrue(any("dropped tier A" in w for w in warns), warns)
+        # a failed probe assumes the same anonymous budget, not the auth one
+        fb2, fb_tiers2, _ = scout.maybe_fallback(queries, ["A", "B", "C"], True, [], None)
+        self.assertEqual((fb2, fb_tiers2), (fb, fb_tiers))
+
+    def test_two_left_runs_on_a_and_c(self):
+        queries = self._narrow() * 2          # 2 x 3 tiers = 6 spent, budget 8
+        fb, fb_tiers, warns = scout.maybe_fallback(queries, ["A", "B", "C"], True, [], 8)
+        self.assertEqual(fb_tiers, ["A", "C"])
+        self.assertEqual(len([w for w in warns if "dropped" in w]), 1)
+
+
+class FallbackPipelineTest(unittest.TestCase):
+    """End to end through main() with --offline. The explicit-empty fixture
+    keys are exact query strings for the frozen offline clock (2026-11-19):
+    the narrow plans map to [] and the broadened retry either falls through
+    to the default pool or hits its own empty key."""
+
+    def _run(self, keywords):
+        plan_path = os.path.join(tempfile.gettempdir(), "plan_fb.json")
+        with open(plan_path, "w", encoding="utf-8") as fh:
+            json.dump({"intent": "narrow plan", "queries": [{"keywords": keywords}]}, fh)
+        return subprocess.run(
+            [sys.executable, os.path.join(ROOT, "skill", "scout.py"),
+             "--plan", plan_path, "--offline", "--no-cache"],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+
+    def test_zero_results_then_fallback_with_results(self):
+        proc = self._run("markdown pdf font cli converter")
+        self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["meta"]["fb"], "markdown pdf font")
+        self.assertTrue(data["cands"])
+        self.assertLessEqual(len(proc.stdout.strip()), 8000)
+
+    def test_zero_results_and_fallback_also_empty(self):
+        proc = self._run("invoice parser turkish json")
+        self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertEqual(data["cands"], [])
+        self.assertEqual(data["meta"]["fb"], "invoice parser turkish")
+
+    def test_no_fb_field_when_the_plan_found_results(self):
+        # 4-word query, so broadening is possible, but the plan already found
+        # candidates: the fallback must not run and meta.fb must be absent
+        proc = self._run("markdown pdf tool converter")
+        self.assertEqual(proc.returncode, scout.EXIT_OK, proc.stderr)
+        data = json.loads(proc.stdout)
+        self.assertTrue(data["cands"])
+        self.assertNotIn("fb", data["meta"])
+
+
 # ------------------------------------------------------------------ version
 
 
