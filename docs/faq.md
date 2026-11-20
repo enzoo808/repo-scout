@@ -17,7 +17,9 @@ JSON and README text.
 **What happens when the rate limit hits?**
 Tiers are dropped before the run starts (B, then A, never C), failures
 retry at most twice with jitter while honouring `Retry-After`, and partial
-results return exit code `3` with a warning the answer must repeat.
+results return exit code `3` with a warning the answer must repeat. A run
+where every query returned nothing skips its broadened retry when no
+request of budget is left and also returns exit `3` with the reason.
 
 **Does the cache write anything secret?**
 No. Searches are restricted to public repositories, and only public API

@@ -12,6 +12,7 @@ terminal it is excellent. The differences that matter for an agent:
 | Rate limits | stops at the limit | budget from `x-ratelimit-*`; tiers dropped B then A (never C); exit `3` with a warning the answer repeats |
 | Errors and retries | non-zero exit | retries honour `Retry-After` (jittered, max 2); exit codes `0`/`2`/`3`/`4` with a documented meaning |
 | Repeat searches | hits the API every time | 24 h / 7 d cache - a warm run spends 0 search requests |
+| Every query empty | — | one broadened retry (first 3 words, no language/topic) on the tiers the budget allows; results marked `meta.fb`, a skipped retry says so and exits `3` |
 
 Both call the same GitHub search API and inherit its limits - 30 search
 requests/minute authenticated, 10/minute anonymous, at most 1,000 results

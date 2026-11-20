@@ -11,7 +11,10 @@
   one page of 30 per query and tier, so ranking is the practical limit,
   not coverage.
 - Matching is **keyword-based** over name, topics and description; a
-  project that describes itself differently will not be found.
+  project that describes itself differently will not be found. Every
+  keyword must match, so over-specific queries find nothing; when a whole
+  run finds nothing, scout.py retries once with a broadened query if the
+  budget allows (results marked `meta.fb`).
 - README signals are **heuristics** over the first 2,000 bytes.
 - **No code search** in v0.1 (it needs authentication and allows only
   10/min).

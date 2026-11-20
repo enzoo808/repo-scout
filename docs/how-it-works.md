@@ -52,6 +52,11 @@ agents can load it too - see [Agent setup guides](agents/README.md).
 - Rate-limit budgeting from `x-ratelimit-*` headers; tiers drop in order
   B, then A, and the run says so; retries honour `Retry-After` with
   jittered backoff.
+- If every query comes back empty, one broadened retry (first 3 words of
+  the longest query, no language/topic) runs on as many star tiers as the
+  budget allows (B, then A dropped, never C); its results are marked
+  `meta.fb` so the answer can caveat them, and a skipped retry says so
+  in the warnings.
 - Deterministic scoring (name, topics, description, recency, licence,
   small star bonus) with at least 3 slots reserved for repositories with
   5 stars or fewer.

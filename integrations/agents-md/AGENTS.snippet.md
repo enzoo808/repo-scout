@@ -6,12 +6,13 @@ existing projects for an idea, or says "surely someone built this". Run the
 search before writing new code.
 
 1. Write a plan JSON (take the best interpretation; do not ask a
-   clarifying question first). Up to 6 queries; vary the synonyms, the tool
-   name and the file format; drop optional fields that narrow to nothing:
+   clarifying question first). Up to 6 queries of 2-3 broad words each;
+   vary the synonyms and the tool name; drop optional fields that narrow
+   to nothing:
 
    ```json
    {"intent":"<one line>",
-    "queries":[{"keywords":"<3-6 words>","language":"<optional>","topic":"<optional>"}],
+    "queries":[{"keywords":"<2-3 broad words>","language":"<optional>","topic":"<optional>"}],
     "must":["<keyword>"],"avoid":["<keyword>"]}
    ```
 
