@@ -72,6 +72,26 @@ def main(argv):
     if tokens > MAX_TOKENS:
         problems.append("SKILL.md ~%d tokens (limit %d, estimated chars/4)" % (tokens, MAX_TOKENS))
 
+    # prophylactic: shipped files pass through delivery pipelines, consoles
+    # and editors with unknown encodings; pure ASCII survives them all
+    # (one \uXXXX escape was turned into a literal character when an agent
+    # copied the script, so scout.py carries none)
+    for fname in sorted(os.listdir(skill_dir)):
+        if not fname.endswith((".md", ".py")):
+            continue
+        with open(os.path.join(skill_dir, fname), "rb") as fh:
+            data = fh.read()
+        bad = [i for i, b in enumerate(data) if b >= 128]
+        if bad:
+            problems.append("%s: %d non-ASCII byte(s), first 0x%02X at offset %d"
+                            % (fname, len(bad), data[bad[0]], bad[0]))
+        if fname == "scout.py":
+            hit = re.search(rb"\\u[0-9a-fA-F]{4}", data)
+            if hit:
+                problems.append("scout.py: %s escape stands for a non-ASCII "
+                                "character; use chr(0x....) instead"
+                                % hit.group(0).decode("ascii"))
+
     if problems:
         for p in problems:
             print("FAIL: %s" % p)
