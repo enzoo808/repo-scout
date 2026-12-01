@@ -545,6 +545,14 @@ class ReadmeSanitiserTest(unittest.TestCase):
         self.assertIn("x" * 40, gist)
         self.assertLessEqual(len(gist), scout.DEFAULTS["readme_gist"])
 
+    def test_leading_bullet_is_stripped_from_gist(self):
+        # the strip set is built without a backslash-u escape (an agent
+        # once turned one into a literal character while copying the
+        # script), so a bullet-led README paragraph still loses its bullet
+        text = "\u2022 A bullet-led paragraph that is long enough to pass every filter."
+        gist = scout.readme_summary(text)["g"]
+        self.assertTrue(gist.startswith("A bullet"), gist)
+
 
 class PlanInputTest(unittest.TestCase):
     def _plan_bytes(self):

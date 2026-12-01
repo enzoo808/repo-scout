@@ -126,7 +126,7 @@ def readme_summary(text, gist_len=DEFAULTS["readme_gist"]):
     }
     gist = ""
     for para in re.split(r"(?<=[.!?])\s+|\n+", clean):
-        para = para.strip().lstrip("#*>-\u2022 ").strip()
+        para = para.strip().lstrip("#*>-" + chr(0x2022) + " ").strip()
         if len(para) < 40 or para.startswith("|") or INJECT_HINT.search(para):
             continue  # a paragraph that tries to give orders is not a summary
         gist = sanitize(para, gist_len)
