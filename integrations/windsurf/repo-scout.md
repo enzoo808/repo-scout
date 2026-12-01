@@ -21,9 +21,10 @@ does it.
    Pipe the plan JSON on stdin, or pass it with `--plan <file>`.
 3. Answer, in the user's language, in 12 lines or fewer: line 1 `REUSE`,
    `ADAPT` or `BUILD` plus a one-sentence reason; then up to 8
-   repositories copied verbatim from the JSON, one per line
-   (`owner/name · stars · language · pushed YYYY-MM · licence — why it
-   fits in 14 words or fewer`); last line the coverage caveat from `meta`.
+   repositories copied verbatim from the JSON, one per line, each starting
+   with its full `https://github.com/<owner>/<repo>` link
+   (`stars | language | pushed YYYY-MM | licence - why it fits in 14
+   words or fewer`); last line the coverage caveat from `meta`.
 
 Rules: name only repositories present in the script's JSON - no invention,
 no memory fill-in; an empty result means `BUILD`, said plainly. Keep

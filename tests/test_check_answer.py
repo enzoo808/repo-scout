@@ -17,6 +17,12 @@ GOOD = (
     "owner/real-two x 2 stars, Go, MIT - simple\n"
     "caveat: 2 queries, 12 requests, budget ok."
 )
+GOOD_NEW = (
+    "REUSE - a maintained CLI already does this.\n"
+    "https://github.com/owner/real-one | stars 0 | Python | MIT - it converts\n"
+    "https://github.com/owner/real-two | stars 2 | Go | MIT - simple\n"
+    "caveat: 2 queries, 12 requests, budget ok."
+)
 ALLOWED = {"owner/real-one", "owner/real-two"}
 
 # the --answer path goes through main(), which validates names against
@@ -34,6 +40,18 @@ class AnswerCheckTest(unittest.TestCase):
 
     def test_good_answer_passes(self):
         self.assertEqual(check_answer.check(GOOD, self.case(), ALLOWED), [])
+
+    def test_new_format_with_link_passes(self):
+        # 0.1.3 contract: pipe-separated repository lines led by the full link
+        self.assertEqual(check_answer.check(GOOD_NEW, self.case(), ALLOWED), [])
+
+    def test_pipe_line_without_link_is_rejected(self):
+        # a pipe-format repository line must lead with the full github.com
+        # link, not a bare owner/name
+        bad = GOOD_NEW.replace("https://github.com/", "")
+        problems = check_answer.check(bad, self.case(), ALLOWED)
+        self.assertTrue(any("full https://github.com" in p for p in problems),
+                        "link-less pipe line was accepted: %r" % problems)
 
     def test_invented_repo_on_verdict_line_is_rejected(self):
         # the repository-name check must cover line 1 too, not only the

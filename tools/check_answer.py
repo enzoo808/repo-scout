@@ -6,7 +6,9 @@ Contract (see skill/SKILL.md and docs/how-it-works.md):
   * no markdown tables - the shape is verdict line + repository lines + caveat
   * line 1 = REUSE / ADAPT / BUILD + reason
   * every owner/name mentioned exists in the result JSON the script printed
-  * the "why it fits" tail after the dash is <= 14 words
+  * a repository line in the pipe format starts with the full
+    https://github.com/<owner>/<repo> link (old dot/star lines stay valid)
+  * the "why it fits" tail after the dash (em dash or " - ") is <= 14 words
   * last line carries the coverage caveat
   * the answer is in the language of the prompt (naive stopword check)
 
@@ -48,15 +50,22 @@ def check(answer, case, allowed_names):
     mentioned = set()
     for i, line in enumerate(lines):
         # line 1 included: a repository name is only valid anywhere if the
-        # result JSON actually returned it
-        for name in NAME_RE.findall(line):
+        # result JSON actually returned it. A full github.com link carries
+        # its own owner/name, so the prefix is stripped before scanning.
+        for name in NAME_RE.findall(line.replace("https://github.com/", "")):
             mentioned.add(name)
             if name not in allowed_names and SLUG_RE.search(name):
                 problems.append("invented or unknown repository: %s" % name)
-        if i and "\u2014" in line:
-            tail = line.split("\u2014", 1)[1]
-            if len(tail.split()) > MAX_WHY_WORDS:
-                problems.append("why-it-fits too long (%d words > %d)" % (len(tail.split()), MAX_WHY_WORDS))
+        # pipe format (0.1.3+): the repository line must lead with the link
+        if 0 < i < len(lines) - 1 and " | " in line and not line.startswith("https://github.com/"):
+            problems.append("pipe-format repository line must start with the full https://github.com/<owner>/<repo> link")
+        if i:
+            for sep in ("\u2014", " - "):
+                if sep in line:
+                    tail = line.split(sep, 1)[1]
+                    if len(tail.split()) > MAX_WHY_WORDS:
+                        problems.append("why-it-fits too long (%d words > %d)" % (len(tail.split()), MAX_WHY_WORDS))
+                    break
 
     if len(lines) > 1 and "caveat" not in lines[-1].lower():
         problems.append("last line must carry the coverage caveat")
@@ -119,7 +128,7 @@ def main(argv=None):
                 print("  - %s" % p)
         else:
             print("case %d: good_answer OK" % case["id"])
-        for label in ("bad_invented", "bad_too_long", "bad_table"):
+        for label in ("bad_invented", "bad_too_long", "bad_table", "bad_linkless"):
             bad = case.get(label)
             if not bad:
                 continue

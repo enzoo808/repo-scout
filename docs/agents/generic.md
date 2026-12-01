@@ -59,10 +59,11 @@ echo '{"intent":"CLI that converts markdown to PDF with custom fonts","queries":
 
 3. Turn the JSON into the answer (this is the step your agent does): line 1
    `REUSE`, `ADAPT` or `BUILD` plus a one-sentence reason; then up to 8
-   repositories copied verbatim from the JSON, one per line
-   (`owner/name · stars · language · last push · licence — why it fits`);
-   last line the coverage caveat from `meta`. The full contract, including
-   the no-invention rule, is [`skill/SKILL.md`](../../skill/SKILL.md).
+   repositories copied verbatim from the JSON, one per line, each starting
+   with its full `https://github.com/<owner>/<repo>` link
+   (`stars | language | last push | licence - why it fits`); last line the
+   coverage caveat from `meta`. The full contract, including the
+   no-invention rule, is [`skill/SKILL.md`](../../skill/SKILL.md).
 
 ## Teach any agent in one paragraph
 
