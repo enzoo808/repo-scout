@@ -4,6 +4,34 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-01
+
+A maintenance release after the first end-to-end delivery test of the
+Agensi listing (2026-11-20): make the shipped files encoding-proof and
+give every repository line its full link.
+
+### Fixed
+
+- `skill/SKILL.md` and `skill/scout.py` are now pure ASCII - a
+  prophylactic portability measure: the files travel through delivery
+  pipelines, consoles and editors with unknown encodings, and one
+  `\u2022` escape was turned into a literal character when an agent
+  copied the script. The bullet in `scout.py`'s README-gist strip set is
+  now built with `chr(0x2022)`. `tools/check_skill.py` fails on any non-ASCII byte in
+  `skill/*.md` / `skill/*.py` and on any `\uXXXX` escape in `scout.py`.
+- Repository answer lines now start with the full link:
+  `https://github.com/owner/name | stars n | lang | pushed YYYY-MM |
+  license - why it fits (<= 14 words)`. `tools/check_answer.py` still
+  accepts the old dot/star separators and requires the link on
+  pipe-format lines.
+
+### Changed
+
+- `evals/answer_cases.json`: good answers in the new line format, the
+  old format kept as compatibility cases, new `bad_linkless` negative
+  case.
+- Version bump to 0.1.3 (issue template placeholder).
+
 ## [0.1.2] - 2026-11-20
 
 A maintenance release driven by one real two-problem run: narrow plans

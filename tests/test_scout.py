@@ -726,13 +726,13 @@ class FallbackPipelineTest(unittest.TestCase):
 
 
 class VersionTest(unittest.TestCase):
-    def test_version_reports_0_1_2(self):
+    def test_version_reports_0_1_3(self):
         proc = subprocess.run(
             [sys.executable, os.path.join(ROOT, "skill", "scout.py"), "--version"],
             capture_output=True, text=True, encoding="utf-8",
         )
         self.assertEqual(proc.returncode, scout.EXIT_OK)
-        self.assertEqual(proc.stdout.strip(), "repo-scout 0.1.2")
+        self.assertEqual(proc.stdout.strip(), "repo-scout 0.1.3")
 
 
 if __name__ == "__main__":
